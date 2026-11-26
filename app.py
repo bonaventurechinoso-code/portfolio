@@ -5,6 +5,7 @@ from datetime import datetime
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, Response, send_file
 from config import Config
 from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS
+import cache
 
 sys.dont_write_bytecode = True
 
@@ -20,13 +21,16 @@ def create_app(config_class=Config):
     @app.route("/", methods=["GET"])
     def index():
         """Serve main portfolio page populated with dynamic Python data."""
+        cache.increment_views()
+        telemetry = cache.get_telemetry_stats()
         return render_template(
             "index.html",
             profile=PROFILE,
             skills=SKILLS,
             projects=PROJECTS,
             education=EDUCATION,
-            social_links=SOCIAL_LINKS
+            social_links=SOCIAL_LINKS,
+            telemetry=telemetry
         )
 
     # -------------------------------------------------------------------------
@@ -35,7 +39,11 @@ def create_app(config_class=Config):
     @app.route("/health", methods=["GET"])
     def health():
         """Health check endpoint for service monitoring."""
-        return jsonify({"status": "ok"})
+        return jsonify({
+            "status": "ok",
+            "redis": cache.is_redis_available(),
+            "telemetry": cache.get_telemetry_stats()
+        })
 
     # -------------------------------------------------------------------------
     # Route: GET /favicon.ico
@@ -54,18 +62,137 @@ def create_app(config_class=Config):
         return redirect(url_for("index") + "#projects")
 
     # -------------------------------------------------------------------------
-    # Route: POST /contact
+    # AJAX Route: GET /api/stats (Redis Telemetry & Page Views)
+    # -------------------------------------------------------------------------
+    @app.route("/api/stats", methods=["GET"])
+    def api_stats():
+        """AJAX endpoint: live Redis-backed visitor count & health telemetry."""
+        return jsonify(cache.get_telemetry_stats())
+
+    # -------------------------------------------------------------------------
+    # AJAX Route: GET /api/portfolio (Cached Portfolio JSON)
+    # -------------------------------------------------------------------------
+    @app.route("/api/portfolio", methods=["GET"])
+    def api_portfolio():
+        """AJAX endpoint: cached portfolio data from Redis."""
+        cached_data = cache.cache_get("portfolio_data")
+        if cached_data:
+            return jsonify(cached_data)
+
+        data = {
+            "profile": PROFILE,
+            "skills": SKILLS,
+            "projects": PROJECTS,
+            "education": EDUCATION,
+            "social_links": SOCIAL_LINKS,
+            "stats": cache.get_telemetry_stats()
+        }
+        cache.cache_set("portfolio_data", data, timeout=300)
+        return jsonify(data)
+
+    # -------------------------------------------------------------------------
+    # AJAX Route: POST /api/contact (Asynchronous Contact with Redis Rate-Limit)
+    # -------------------------------------------------------------------------
+    @app.route("/api/contact", methods=["POST"])
+    def api_contact():
+        """
+        AJAX endpoint for asynchronous contact form submission.
+        - Redis rate-limiting (max 5 submissions per 60s per IP)
+        - Strict validation
+        - Appends to messages.txt & pushes to Redis list
+        - Returns structured JSON response
+        """
+        client_ip = request.headers.get("X-Forwarded-For", request.remote_addr or "127.0.0.1").split(",")[0].strip()
+        allowed, remaining = cache.check_rate_limit(client_ip, max_requests=5, window_seconds=60)
+        if not allowed:
+            return jsonify({
+                "success": False,
+                "error": "Rate limit reached. Redis protected against rapid submissions. Please wait a minute before submitting again."
+            }), 429
+
+        # Support both JSON payload and FormData
+        if request.is_json:
+            payload = request.get_json(silent=True) or {}
+            name = payload.get("name", "").strip()
+            email = payload.get("email", "").strip()
+            subject = payload.get("subject", "").strip()
+            message = payload.get("message", "").strip()
+        else:
+            name = request.form.get("name", "").strip()
+            email = request.form.get("email", "").strip()
+            subject = request.form.get("subject", "").strip()
+            message = request.form.get("message", "").strip()
+
+        if not name or not email or not message:
+            return jsonify({"success": False, "error": "All fields (Name, Email, Message) are required."}), 400
+
+        if "@" not in email or "." not in email:
+            return jsonify({"success": False, "error": "Please enter a valid email address."}), 400
+
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        record_dict = {
+            "timestamp": timestamp,
+            "name": name,
+            "email": email,
+            "subject": subject if subject else "General Inquiry",
+            "message": message,
+            "ip": client_ip
+        }
+
+        # Save to messages.txt
+        record = (
+            f"--------------------------------------------------\n"
+            f"DATE/TIME: {timestamp}\n"
+            f"NAME:      {name}\n"
+            f"EMAIL:     {email}\n"
+            f"SUBJECT:   {subject if subject else 'N/A'}\n"
+            f"MESSAGE:\n{message}\n"
+        )
+        messages_file = app.config.get("MESSAGES_FILE", "messages.txt")
+        try:
+            with open(messages_file, "a", encoding="utf-8") as f:
+                f.write(record)
+        except Exception as e:
+            app.logger.error(f"Failed to write to {messages_file}: {e}")
+
+        # Push to Redis recent inquiries list
+        cache.record_message(record_dict)
+
+        return jsonify({
+            "success": True,
+            "message": "Message Sent Successfully! Cached in Redis & logged to server.",
+            "data": {"name": name, "timestamp": timestamp}
+        }), 200
+
+    # -------------------------------------------------------------------------
+    # AJAX Route: GET /api/messages (Recent Inquiries via Redis)
+    # -------------------------------------------------------------------------
+    @app.route("/api/messages", methods=["GET"])
+    def api_messages():
+        """AJAX endpoint: retrieve live inquiries list from Redis cache."""
+        cached_msgs = cache.get_recent_messages_from_cache()
+        return jsonify({
+            "messages": cached_msgs,
+            "count": len(cached_msgs),
+            "telemetry": cache.get_telemetry_stats()
+        })
+
+    # -------------------------------------------------------------------------
+    # Route: POST /contact (Traditional Fallback & AJAX Adapter)
     # -------------------------------------------------------------------------
     @app.route("/contact", methods=["POST"])
     def contact():
         """
-        Handle contact submissions:
+        Handle contact submissions with support for traditional and AJAX requests.
         - Validates name, email, and message
         - Checks that email contains '@'
-        - Saves submission to messages.txt with timestamp
-        - Flashes 'Message Sent Successfully'
-        - Redirects to /#contact
+        - Saves submission to messages.txt and Redis
+        - Flashes message and redirects or returns JSON for AJAX
         """
+        is_ajax = request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        if is_ajax:
+            return api_contact()
+
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip()
         subject = request.form.get("subject", "").strip()
@@ -100,7 +227,18 @@ def create_app(config_class=Config):
             flash("An error occurred while saving your message. Please try again.", "error")
             return redirect(url_for("index") + "#contact")
 
-        flash("Message Sent Successfully", "success")
+        # Push to Redis
+        client_ip = request.headers.get("X-Forwarded-For", request.remote_addr or "127.0.0.1").split(",")[0].strip()
+        cache.record_message({
+            "timestamp": timestamp,
+            "name": name,
+            "email": email,
+            "subject": subject if subject else "General Inquiry",
+            "message": message,
+            "ip": client_ip
+        })
+
+        flash("Message Sent Successfully! (Logged & cached in Redis)", "success")
         return redirect(url_for("index") + "#contact")
 
     # -------------------------------------------------------------------------
@@ -150,7 +288,8 @@ def create_app(config_class=Config):
         return render_template(
             "messages.html",
             profile=PROFILE,
-            messages=parsed_messages
+            messages=parsed_messages,
+            telemetry=cache.get_telemetry_stats()
         )
 
     # -------------------------------------------------------------------------

@@ -11,11 +11,14 @@
     <!-- Hero Left: Bio & Details (7 columns on desktop) -->
     <div class="lg:col-span-7 flex flex-col gap-6 order-2 lg:order-1">
 
-      <!-- Availability Chip -->
-      <div
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-container/30 bg-surface-container text-xs font-code-block text-primary w-fit shadow-inner">
-        <span class="size-2 rounded-full bg-[#0bda57] animate-pulse"></span>
-        <span>{{ profile.availability_status }}</span>
+      <!-- Availability Chip & Live Redis Telemetry (React Component Root) -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-container/30 bg-surface-container text-xs font-code-block text-primary w-fit shadow-inner">
+          <span class="size-2 rounded-full bg-[#0bda57] animate-pulse"></span>
+          <span>{{ profile.availability_status }}</span>
+        </div>
+        <div id="react-telemetry-root"></div>
       </div>
 
       <!-- Main Headline -->
@@ -177,8 +180,11 @@
       </a>
     </div>
 
-    <!-- Projects Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- React Interactive Projects Root with Fallback -->
+    <div id="react-projects-root"></div>
+
+    <!-- Projects Grid (SSR Fallback) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="projects-fallback">
       {% for project in projects %}
       <article
         class="rounded-xl border border-outline-variant bg-surface-container-low overflow-hidden flex flex-col justify-between group hover:border-primary-container transition-all shadow-sm">
@@ -312,8 +318,12 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-      <!-- Contact Form -->
+      <!-- React Interactive Contact Form Root (AJAX + Redis) -->
+      <div id="react-contact-root" class="lg:col-span-7"></div>
+
+      <!-- Contact Form (SSR Fallback) -->
       <div
+        id="staticContactContainer"
         class="lg:col-span-7 rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:p-8 flex flex-col gap-6">
         <h3 class="text-lg font-bold text-white flex items-center gap-2 border-b border-outline-variant/60 pb-4">
           <span class="material-symbols-outlined text-primary">send</span>
@@ -420,4 +430,10 @@
   </section>
 
 </div>
+
+<!-- INITIAL CLIENT PROPS FOR REACT 18 HYDRATION -->
+<script>
+  window.INITIAL_PROJECTS = {{ projects | tojson }};
+  window.INITIAL_TELEMETRY = {{ telemetry | tojson if telemetry else '{}' }};
+</script>
 {% endblock %}

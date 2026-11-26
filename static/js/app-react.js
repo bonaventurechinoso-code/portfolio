@@ -1,0 +1,506 @@
+/**
+ * Portfolio Engine - Interactive React 18 Components with AJAX & Redis Telemetry
+ * Provides client-side dynamic search/filter, asynchronous contact submissions,
+ * and real-time Redis cache observability.
+ */
+
+(function () {
+  'use strict';
+
+  if (!window.React || !window.ReactDOM) {
+    console.warn('[React Engine] React or ReactDOM not loaded. Falling back to native DOM.');
+    return;
+  }
+
+  const { useState, useEffect, useMemo, createElement: h } = window.React;
+
+  // =========================================================================
+  // 1. SYSTEM TELEMETRY COMPONENT (Redis Live Status & View Counter)
+  // =========================================================================
+  function SystemTelemetry(props) {
+    const [telemetry, setTelemetry] = useState(props.initialTelemetry || {
+      redis_connected: true,
+      total_page_views: 1,
+      engine: 'Flask + React 18 + Redis + AJAX',
+      active_cache: 'redis'
+    });
+    const [isSyncing, setIsSyncing] = useState(false);
+    const [lastSync, setLastSync] = useState(new Date().toLocaleTimeString());
+
+    const syncTelemetry = async () => {
+      setIsSyncing(true);
+      try {
+        const response = await fetch('/api/stats', {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setTelemetry(data);
+          setLastSync(new Date().toLocaleTimeString());
+        }
+      } catch (err) {
+        console.error('[AJAX] Telemetry sync failed:', err);
+      } finally {
+        setTimeout(() => setIsSyncing(false), 400);
+      }
+    };
+
+    // Auto-poll Redis stats every 30 seconds
+    useEffect(() => {
+      const interval = setInterval(syncTelemetry, 30000);
+      return () => clearInterval(interval);
+    }, []);
+
+    const isRedis = telemetry.redis_connected;
+
+    return h('div', {
+      className: 'inline-flex flex-wrap items-center gap-2 sm:gap-3 p-2 px-3 sm:px-4 rounded-xl bg-surface-container border border-outline-variant/80 text-xs font-code-block shadow-md'
+    }, [
+      // Redis Status indicator
+      h('div', { key: 'redis-status', className: 'flex items-center gap-1.5' }, [
+        h('span', {
+          className: `size-2 rounded-full ${isRedis ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`
+        }),
+        h('span', { className: 'text-white font-semibold' },
+          isRedis ? 'Redis Active' : 'Cache Fallback'
+        )
+      ]),
+
+      h('span', { key: 'sep1', className: 'text-outline hidden sm:inline' }, '·'),
+
+      // Live Views Counter
+      h('div', { key: 'views', className: 'flex items-center gap-1 text-on-surface-variant' }, [
+        h('span', { className: 'material-symbols-outlined text-sm text-primary' }, 'visibility'),
+        h('span', null, 'Live Views:'),
+        h('span', { className: 'text-white font-bold font-mono' }, telemetry.total_page_views || 1)
+      ]),
+
+      h('span', { key: 'sep2', className: 'text-outline hidden sm:inline' }, '·'),
+
+      // Stack badge
+      h('span', { key: 'stack', className: 'hidden md:inline text-primary text-[11px]' },
+        'React 18 + AJAX + Redis'
+      ),
+
+      // Sync button
+      h('button', {
+        key: 'sync-btn',
+        onClick: syncTelemetry,
+        disabled: isSyncing,
+        title: `Last updated ${lastSync}. Click to refresh via AJAX.`,
+        className: 'ml-auto flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high hover:bg-slate-700 text-on-surface hover:text-white transition-colors cursor-pointer text-[10px]'
+      }, [
+        h('span', {
+          className: `material-symbols-outlined text-[13px] ${isSyncing ? 'animate-spin text-primary' : ''}`
+        }, 'sync'),
+        h('span', null, isSyncing ? 'Syncing...' : 'Sync')
+      ])
+    ]);
+  }
+
+  // =========================================================================
+  // 2. INTERACTIVE PROJECT EXPLORER (React Filtering & AJAX Data)
+  // =========================================================================
+  function ProjectExplorer(props) {
+    const [projects, setProjects] = useState(props.initialProjects || []);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedFilter, setSelectedFilter] = useState('ALL');
+    const [activeModalProject, setActiveModalProject] = useState(null);
+
+    // Filter projects dynamically
+    const filteredProjects = useMemo(() => {
+      return projects.filter(p => {
+        const matchesCategory =
+          selectedFilter === 'ALL' ||
+          (selectedFilter === 'JAVA' && (p.title.includes('ERP') || JSON.stringify(p.specs).includes('Java'))) ||
+          (selectedFilter === 'PYTHON' && (p.title.includes('Portfolio') || JSON.stringify(p.specs).includes('Python')));
+
+        const q = searchQuery.toLowerCase().trim();
+        const matchesSearch =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.specs.some(s => s.value.toLowerCase().includes(q) || s.label.toLowerCase().includes(q));
+
+        return matchesCategory && matchesSearch;
+      });
+    }, [projects, searchQuery, selectedFilter]);
+
+    return h('div', { className: 'flex flex-col gap-6' }, [
+      // Control bar: Search Input + Category Tabs
+      h('div', {
+        key: 'controls',
+        className: 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container border border-outline-variant/70 shadow-sm'
+      }, [
+        // Search Input
+        h('div', { className: 'relative flex-1 max-w-md' }, [
+          h('span', {
+            className: 'material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg pointer-events-none'
+          }, 'search'),
+          h('input', {
+            type: 'text',
+            value: searchQuery,
+            onChange: e => setSearchQuery(e.target.value),
+            placeholder: 'Search architecture, stack (e.g. Java, Python, ERP)...',
+            className: 'w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-10 pr-9 py-2 text-xs font-code-block text-white placeholder-outline transition-all outline-none'
+          }),
+          searchQuery && h('button', {
+            type: 'button',
+            onClick: () => setSearchQuery(''),
+            className: 'absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-white text-xs'
+          }, '✕')
+        ]),
+
+        // Filter Pills
+        h('div', { className: 'flex flex-wrap items-center gap-2 text-xs font-code-block' }, [
+          h('button', {
+            key: 'filter-all',
+            onClick: () => setSelectedFilter('ALL'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'ALL' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, `All Systems (${projects.length})`),
+          h('button', {
+            key: 'filter-java',
+            onClick: () => setSelectedFilter('JAVA'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'JAVA' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, 'Java Enterprise'),
+          h('button', {
+            key: 'filter-python',
+            onClick: () => setSelectedFilter('PYTHON'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'PYTHON' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, 'Python / Flask')
+        ])
+      ]),
+
+      // Projects Grid
+      filteredProjects.length === 0
+        ? h('div', {
+            key: 'empty',
+            className: 'p-12 text-center rounded-xl border border-outline-variant bg-surface-container-low flex flex-col items-center justify-center gap-3'
+          }, [
+            h('span', { className: 'material-symbols-outlined text-4xl text-outline' }, 'search_off'),
+            h('p', { className: 'text-sm font-semibold text-white' }, 'No architecture matched your search.'),
+            h('button', {
+              onClick: () => { setSearchQuery(''); setSelectedFilter('ALL'); },
+              className: 'text-xs text-primary font-code-block hover:underline'
+            }, 'Reset Filters')
+          ])
+        : h('div', {
+            key: 'grid',
+            className: 'grid grid-cols-1 md:grid-cols-2 gap-8'
+          }, filteredProjects.map(project => {
+            return h('article', {
+              key: project.id,
+              className: 'rounded-xl border border-outline-variant bg-surface-container-low overflow-hidden flex flex-col justify-between group hover:border-primary-container transition-all shadow-sm'
+            }, [
+              // Project Image & Badge
+              h('div', { className: 'relative aspect-video w-full overflow-hidden bg-surface-container border-b border-outline-variant' }, [
+                h('img', {
+                  src: `/static/${project.image}`,
+                  alt: project.title,
+                  className: 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
+                }),
+                h('div', { className: 'absolute top-3 left-3' }, [
+                  h('span', {
+                    className: 'px-2.5 py-1 rounded text-[11px] font-code-block font-semibold bg-surface-container-highest/90 text-primary border border-primary/20 backdrop-blur-sm'
+                  }, project.badge)
+                ])
+              ]),
+
+              // Card Body
+              h('div', { className: 'p-6 flex flex-col gap-5 flex-grow justify-between' }, [
+                h('div', { className: 'flex flex-col gap-3' }, [
+                  h('h3', { className: 'text-lg sm:text-xl font-bold text-white group-hover:text-primary transition-colors leading-snug' },
+                    project.title
+                  ),
+                  h('p', { className: 'text-xs sm:text-sm text-on-surface-variant leading-relaxed' },
+                    project.description
+                  )
+                ]),
+
+                // Specs Grid
+                h('div', { className: 'grid grid-cols-1 gap-2 pt-4 border-t border-outline-variant/60 font-code-block text-xs' },
+                  project.specs.map((spec, sIdx) => {
+                    return h('div', { key: sIdx, className: 'flex items-center justify-between text-on-surface-variant' }, [
+                      h('span', { className: 'text-outline text-[11px]' }, `${spec.label}:`),
+                      h('span', { className: 'text-white font-medium' }, spec.value)
+                    ]);
+                  })
+                ),
+
+                // Action Buttons
+                h('div', { className: 'flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3' }, [
+                  h('a', {
+                    href: project.demo_url,
+                    target: project.demo_url.startsWith('http') ? '_blank' : undefined,
+                    rel: project.demo_url.startsWith('http') ? 'noopener noreferrer' : undefined,
+                    className: 'w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950'
+                  }, [
+                    h('span', { className: 'material-symbols-outlined text-base' }, 'rocket_launch'),
+                    h('span', null, project.demo_label || 'LIVE DEMO')
+                  ]),
+
+                  project.source_url && h('a', {
+                    href: project.source_url,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950'
+                  }, [
+                    h('span', { className: 'material-symbols-outlined text-base' }, 'code'),
+                    h('span', null, 'Source Code')
+                  ])
+                ])
+              ])
+            ]);
+          }))
+    ]);
+  }
+
+  // =========================================================================
+  // 3. INTERACTIVE CONTACT FORM (React State + AJAX + Redis Rate-Limit)
+  // =========================================================================
+  function InteractiveContactForm(props) {
+    const [formData, setFormData] = useState({
+      name: '',
+      email: '',
+      subject: '',
+      message: ''
+    });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [status, setStatus] = useState({ type: null, message: '' }); // type: 'success' | 'error' | null
+
+    const handleChange = e => {
+      const { name, value } = e.target;
+      setFormData(prev => ({ ...prev, [name]: value }));
+      if (status.type) setStatus({ type: null, message: '' });
+    };
+
+    const handleSubmit = async e => {
+      e.preventDefault();
+
+      // Client validation
+      if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+        setStatus({ type: 'error', message: 'All fields marked with an asterisk (*) are required.' });
+        return;
+      }
+
+      if (!formData.email.includes('@') || !formData.email.includes('.')) {
+        setStatus({ type: 'error', message: 'Please enter a valid email address.' });
+        return;
+      }
+
+      setIsSubmitting(true);
+      setStatus({ type: null, message: '' });
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setStatus({
+            type: 'success',
+            message: data.message || 'Message Sent Successfully! Cached in Redis & logged to server.'
+          });
+          setFormData({ name: '', email: '', subject: '', message: '' });
+        } else {
+          setStatus({
+            type: 'error',
+            message: data.error || 'Failed to deliver message. Please try again.'
+          });
+        }
+      } catch (err) {
+        console.error('[AJAX Contact Error]:', err);
+        setStatus({
+          type: 'error',
+          message: 'Network transmission error. Please check your connection or email directly.'
+        });
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+
+    return h('div', {
+      className: 'lg:col-span-7 rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:p-8 flex flex-col gap-6 shadow-sm'
+    }, [
+      // Card Header
+      h('div', {
+        key: 'header',
+        className: 'flex items-center justify-between border-b border-outline-variant/60 pb-4'
+      }, [
+        h('h3', { className: 'text-lg font-bold text-white flex items-center gap-2' }, [
+          h('span', { className: 'material-symbols-outlined text-primary' }, 'outgoing_mail'),
+          h('span', null, 'Send Direct Message')
+        ]),
+        h('span', {
+          className: 'text-[11px] font-code-block px-2.5 py-1 rounded bg-surface-container text-primary border border-outline-variant'
+        }, 'AJAX + Redis Protected')
+      ]),
+
+      // Success Notification Card
+      status.type === 'success' && h('div', {
+        key: 'success-alert',
+        className: 'p-4 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 flex flex-col gap-3 shadow-lg'
+      }, [
+        h('div', { className: 'flex items-center gap-2 text-sm font-semibold font-code-block' }, [
+          h('span', { className: 'material-symbols-outlined text-emerald-400 text-lg' }, 'check_circle'),
+          h('span', null, status.message)
+        ]),
+        h('p', { className: 'text-xs text-emerald-300/80 leading-relaxed' },
+          'Your communication has been asynchronously written to Redis memory cache and committed to the server inquiry log.'
+        ),
+        h('button', {
+          type: 'button',
+          onClick: () => setStatus({ type: null, message: '' }),
+          className: 'self-start mt-1 px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-900 text-emerald-100 text-xs font-code-block transition-colors'
+        }, 'Send Another Message')
+      ]),
+
+      // Error Notification Card
+      status.type === 'error' && h('div', {
+        key: 'error-alert',
+        className: 'p-3.5 rounded-xl bg-red-950/80 border border-red-500/50 text-red-200 flex items-center justify-between gap-3 text-xs font-code-block shadow-md'
+      }, [
+        h('div', { className: 'flex items-center gap-2' }, [
+          h('span', { className: 'material-symbols-outlined text-red-400 text-base' }, 'error'),
+          h('span', null, status.message)
+        ]),
+        h('button', {
+          type: 'button',
+          onClick: () => setStatus({ type: null, message: '' }),
+          className: 'text-red-400 hover:text-white'
+        }, '✕')
+      ]),
+
+      // Form Element
+      h('form', {
+        key: 'form',
+        onSubmit: handleSubmit,
+        className: 'flex flex-col gap-4'
+      }, [
+        // Name and Email row
+        h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-4' }, [
+          h('div', { className: 'flex flex-col gap-1.5' }, [
+            h('label', { htmlFor: 'react_fullName', className: 'text-xs font-code-block text-on-surface-variant' },
+              'Full Name *'
+            ),
+            h('input', {
+              id: 'react_fullName',
+              name: 'name',
+              type: 'text',
+              required: true,
+              value: formData.name,
+              onChange: handleChange,
+              placeholder: 'e.g. Alexander Vance',
+              className: 'w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded px-3.5 py-2.5 text-sm text-white placeholder-outline transition-colors outline-none'
+            })
+          ]),
+          h('div', { className: 'flex flex-col gap-1.5' }, [
+            h('label', { htmlFor: 'react_emailAddr', className: 'text-xs font-code-block text-on-surface-variant' },
+              'Email Address *'
+            ),
+            h('input', {
+              id: 'react_emailAddr',
+              name: 'email',
+              type: 'email',
+              required: true,
+              value: formData.email,
+              onChange: handleChange,
+              placeholder: 'alexander@company.com',
+              className: 'w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded px-3.5 py-2.5 text-sm text-white placeholder-outline transition-colors outline-none'
+            })
+          ])
+        ]),
+
+        // Subject
+        h('div', { className: 'flex flex-col gap-1.5' }, [
+          h('label', { htmlFor: 'react_subject', className: 'text-xs font-code-block text-on-surface-variant' },
+            'Subject / Opportunity Scope'
+          ),
+          h('input', {
+            id: 'react_subject',
+            name: 'subject',
+            type: 'text',
+            value: formData.subject,
+            onChange: handleChange,
+            placeholder: 'Software Engineering Role / Technical Collaboration',
+            className: 'w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded px-3.5 py-2.5 text-sm text-white placeholder-outline transition-colors outline-none'
+          })
+        ]),
+
+        // Message body with character count
+        h('div', { className: 'flex flex-col gap-1.5' }, [
+          h('div', { className: 'flex items-center justify-between text-xs font-code-block text-on-surface-variant' }, [
+            h('label', { htmlFor: 'react_messageBody' }, 'Project or Position Details *'),
+            h('span', { className: 'text-[11px] text-outline' }, `${formData.message.length} chars`)
+          ]),
+          h('textarea', {
+            id: 'react_messageBody',
+            name: 'message',
+            required: true,
+            rows: 4,
+            value: formData.message,
+            onChange: handleChange,
+            placeholder: 'Please outline the engineering scope, tech stack, or team role...',
+            className: 'w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded px-3.5 py-2.5 text-sm text-white placeholder-outline transition-colors outline-none resize-none'
+          })
+        ]),
+
+        // Submit Button
+        h('button', {
+          type: 'submit',
+          disabled: isSubmitting,
+          className: 'mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+        }, [
+          h('span', {
+            className: `material-symbols-outlined text-base ${isSubmitting ? 'animate-spin' : ''}`
+          }, isSubmitting ? 'progress_activity' : 'send'),
+          h('span', null, isSubmitting ? 'Transmitting via AJAX...' : 'Send Message')
+        ])
+      ])
+    ]);
+  }
+
+  // =========================================================================
+  // BOOTSTRAP: Mount React Components into DOM
+  // =========================================================================
+  window.addEventListener('DOMContentLoaded', () => {
+    // 1. Mount System Telemetry Widget (Hero or Header)
+    const telemetryContainer = document.getElementById('react-telemetry-root');
+    if (telemetryContainer) {
+      const initialTelemetry = window.INITIAL_TELEMETRY || null;
+      const root = window.ReactDOM.createRoot(telemetryContainer);
+      root.render(h(SystemTelemetry, { initialTelemetry }));
+    }
+
+    // 2. Mount Interactive Project Explorer
+    const projectsContainer = document.getElementById('react-projects-root');
+    if (projectsContainer) {
+      const initialProjects = window.INITIAL_PROJECTS || [];
+      const root = window.ReactDOM.createRoot(projectsContainer);
+      root.render(h(ProjectExplorer, { initialProjects }));
+      // Hide static fallback if present
+      const fallback = document.getElementById('projects-fallback');
+      if (fallback) fallback.style.display = 'none';
+    }
+
+    // 3. Mount Interactive AJAX Contact Form
+    const contactContainer = document.getElementById('react-contact-root');
+    if (contactContainer) {
+      const root = window.ReactDOM.createRoot(contactContainer);
+      root.render(h(InteractiveContactForm));
+      // Hide static fallback form
+      const fallbackForm = document.getElementById('portfolioContactForm');
+      if (fallbackForm && fallbackForm.parentElement) {
+        fallbackForm.parentElement.style.display = 'none';
+      }
+    }
+  });
+
+})();

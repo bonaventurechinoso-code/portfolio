@@ -131,12 +131,13 @@ PROJECTS = [
         "badge": "Personal Portfolio",
         "title": "BCM Portfolio",
         "description": (
-            "My personal portfolio site built to show my profile, skills, projects and contact."
+            "My personal portfolio site built to show my profile, skills, projects and contact. "
+            "Engineered with Python/Flask backend, React 18 interactive components, asynchronous AJAX data pipelines, and Redis caching."
         ),
         "image": "images/project-erp.jpg",
         "specs": [
-            {"label": "Back-End", "value": "Python, Flask"},
-            {"label": "Front-End", "value": "HTML/CSS, JavaScript"}
+            {"label": "Back-End", "value": "Python, Flask, Redis"},
+            {"label": "Front-End", "value": "React 18, AJAX, HTML/CSS, JS"}
         ],
         "demo_url": "/",
         "demo_label": "LIVE DEMO",

@@ -1,7 +1,7 @@
 /**
  * Portfolio Engine - Interactive React 18 Components with AJAX & Redis Telemetry
  * Provides client-side dynamic search/filter, asynchronous contact submissions,
- * and real-time Redis cache observability.
+ * interactive skills exploration, and real-time Redis cache observability.
  */
 
 (function () {
@@ -21,7 +21,7 @@
     const [telemetry, setTelemetry] = useState(props.initialTelemetry || {
       redis_connected: true,
       total_page_views: 1,
-      engine: 'Flask + React 18 + Redis + AJAX',
+      engine: 'Flask + React 18 + Redis 8 + AJAX',
       active_cache: 'redis'
     });
     const [isSyncing, setIsSyncing] = useState(false);
@@ -99,13 +99,163 @@
   }
 
   // =========================================================================
-  // 2. INTERACTIVE PROJECT EXPLORER (React Filtering & AJAX Data)
+  // 2. INTERACTIVE SKILLS MATRIX (React Filtering & Dynamic Search)
+  // =========================================================================
+  function SkillsMatrix(props) {
+    const [skillsTiers, setSkillsTiers] = useState(props.initialSkills || []);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [activeTier, setActiveTier] = useState('ALL');
+
+    const totalSkillsCount = useMemo(() => {
+      return skillsTiers.reduce((acc, t) => acc + (t.skills ? t.skills.length : 0), 0);
+    }, [skillsTiers]);
+
+    const filteredTiers = useMemo(() => {
+      const q = searchQuery.toLowerCase().trim();
+      return skillsTiers.map(tier => {
+        const matchesCategory =
+          activeTier === 'ALL' ||
+          (activeTier === 'FRONTEND' && tier.id === 'frontend') ||
+          (activeTier === 'BACKEND' && tier.id === 'backend') ||
+          (activeTier === 'DEVOPS' && tier.id === 'devops');
+
+        if (!matchesCategory) {
+          return null;
+        }
+
+        const filteredSkills = (tier.skills || []).filter(skill => {
+          return !q || skill.toLowerCase().includes(q);
+        });
+
+        if (q && filteredSkills.length === 0) {
+          return null;
+        }
+
+        return {
+          ...tier,
+          skills: filteredSkills
+        };
+      }).filter(Boolean);
+    }, [skillsTiers, searchQuery, activeTier]);
+
+    return h('div', { className: 'flex flex-col gap-6' }, [
+      // Controls: Search & Category Pills
+      h('div', {
+        key: 'skills-controls',
+        className: 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container border border-outline-variant/70 shadow-sm'
+      }, [
+        // Search Input
+        h('div', { className: 'relative flex-1 max-w-md' }, [
+          h('span', {
+            className: 'material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg pointer-events-none'
+          }, 'filter_alt'),
+          h('input', {
+            type: 'text',
+            value: searchQuery,
+            onChange: e => setSearchQuery(e.target.value),
+            placeholder: 'Filter competencies (e.g. React, Python, Docker, SQL)...',
+            className: 'w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-10 pr-9 py-2 text-xs font-code-block text-white placeholder-outline transition-all outline-none'
+          }),
+          searchQuery && h('button', {
+            type: 'button',
+            onClick: () => setSearchQuery(''),
+            className: 'absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-white text-xs'
+          }, '✕')
+        ]),
+
+        // Tier Filter Pills
+        h('div', { className: 'flex flex-wrap items-center gap-2 text-xs font-code-block' }, [
+          h('button', {
+            key: 'tier-all',
+            onClick: () => setActiveTier('ALL'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${activeTier === 'ALL' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, `All (${totalSkillsCount})`),
+          h('button', {
+            key: 'tier-fe',
+            onClick: () => setActiveTier('FRONTEND'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${activeTier === 'FRONTEND' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, 'Frontend'),
+          h('button', {
+            key: 'tier-be',
+            onClick: () => setActiveTier('BACKEND'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${activeTier === 'BACKEND' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, 'Backend & Data'),
+          h('button', {
+            key: 'tier-ops',
+            onClick: () => setActiveTier('DEVOPS'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${activeTier === 'DEVOPS' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, 'DevOps')
+        ])
+      ]),
+
+      // Grid of Skill Cards
+      filteredTiers.length === 0
+        ? h('div', {
+            key: 'empty-skills',
+            className: 'p-8 text-center rounded-xl border border-outline-variant bg-surface-container-low flex flex-col items-center justify-center gap-2'
+          }, [
+            h('span', { className: 'material-symbols-outlined text-3xl text-outline' }, 'search_off'),
+            h('p', { className: 'text-sm font-semibold text-white' }, `No skills match "${searchQuery}"`),
+            h('button', {
+              onClick: () => { setSearchQuery(''); setActiveTier('ALL'); },
+              className: 'text-xs text-primary font-code-block hover:underline'
+            }, 'Reset Filter')
+          ])
+        : h('div', {
+            key: 'skills-grid',
+            className: 'grid grid-cols-1 md:grid-cols-3 gap-6'
+          }, filteredTiers.map(tier => {
+            return h('div', {
+              key: tier.id,
+              className: 'rounded-xl border border-outline-variant bg-surface-container-low p-6 flex flex-col justify-between gap-6 hover:border-outline transition-colors'
+            }, [
+              h('div', { className: 'flex flex-col gap-4' }, [
+                // Header
+                h('div', { className: 'flex items-center justify-between border-b border-outline-variant/60 pb-4' }, [
+                  h('div', { className: 'flex items-center gap-3' }, [
+                    h('div', { className: 'size-9 rounded bg-surface-container flex items-center justify-center text-primary-container' }, [
+                      h('span', { className: 'material-symbols-outlined text-lg' }, tier.icon || 'code')
+                    ]),
+                    h('div', null, [
+                      h('h3', { className: 'text-base font-bold text-white leading-none mb-1' }, tier.category),
+                      h('p', { className: 'text-xs text-on-surface-variant font-code-block' }, tier.subtitle)
+                    ])
+                  ]),
+                  h('span', {
+                    className: 'px-2 py-0.5 rounded text-[10px] font-code-block font-semibold bg-surface-container text-outline border border-outline-variant'
+                  }, `${tier.skills.length} skills`)
+                ]),
+
+                // Skills Badges
+                h('div', { className: 'flex flex-wrap gap-2 pt-2' },
+                  tier.skills.map((skill, sIdx) => {
+                    const isMatched = searchQuery && skill.toLowerCase().includes(searchQuery.toLowerCase().trim());
+                    return h('span', {
+                      key: sIdx,
+                      className: `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-code-block transition-all ${
+                        isMatched
+                          ? 'bg-indigo-600/30 text-white border border-indigo-400 font-semibold shadow-sm'
+                          : 'bg-surface-container text-on-surface border border-outline-variant/60 hover:border-primary-container hover:text-white'
+                      }`
+                    }, [
+                      h('span', { className: `size-1.5 rounded-full ${isMatched ? 'bg-indigo-400' : 'bg-primary-container'}` }),
+                      h('span', null, skill)
+                    ]);
+                  })
+                )
+              ])
+            ]);
+          }))
+    ]);
+  }
+
+  // =========================================================================
+  // 3. INTERACTIVE PROJECT EXPLORER (React Filtering & AJAX Data)
   // =========================================================================
   function ProjectExplorer(props) {
     const [projects, setProjects] = useState(props.initialProjects || []);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedFilter, setSelectedFilter] = useState('ALL');
-    const [activeModalProject, setActiveModalProject] = useState(null);
 
     // Filter projects dynamically
     const filteredProjects = useMemo(() => {
@@ -120,7 +270,7 @@
           !q ||
           p.title.toLowerCase().includes(q) ||
           p.description.toLowerCase().includes(q) ||
-          p.specs.some(s => s.value.toLowerCase().includes(q) || s.label.toLowerCase().includes(q));
+          (p.specs && p.specs.some(s => s.value.toLowerCase().includes(q) || s.label.toLowerCase().includes(q)));
 
         return matchesCategory && matchesSearch;
       });
@@ -219,7 +369,7 @@
 
                 // Specs Grid
                 h('div', { className: 'grid grid-cols-1 gap-2 pt-4 border-t border-outline-variant/60 font-code-block text-xs' },
-                  project.specs.map((spec, sIdx) => {
+                  (project.specs || []).map((spec, sIdx) => {
                     return h('div', { key: sIdx, className: 'flex items-center justify-between text-on-surface-variant' }, [
                       h('span', { className: 'text-outline text-[11px]' }, `${spec.label}:`),
                       h('span', { className: 'text-white font-medium' }, spec.value)
@@ -231,8 +381,8 @@
                 h('div', { className: 'flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3' }, [
                   h('a', {
                     href: project.demo_url,
-                    target: project.demo_url.startsWith('http') ? '_blank' : undefined,
-                    rel: project.demo_url.startsWith('http') ? 'noopener noreferrer' : undefined,
+                    target: project.demo_url && project.demo_url.startsWith('http') ? '_blank' : undefined,
+                    rel: project.demo_url && project.demo_url.startsWith('http') ? 'noopener noreferrer' : undefined,
                     className: 'w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950'
                   }, [
                     h('span', { className: 'material-symbols-outlined text-base' }, 'rocket_launch'),
@@ -256,9 +406,9 @@
   }
 
   // =========================================================================
-  // 3. INTERACTIVE CONTACT FORM (React State + AJAX + Redis Rate-Limit)
+  // 4. INTERACTIVE CONTACT FORM (React State + AJAX + Redis Rate-Limit)
   // =========================================================================
-  function InteractiveContactForm(props) {
+  function InteractiveContactForm() {
     const [formData, setFormData] = useState({
       name: '',
       email: '',
@@ -327,7 +477,7 @@
     };
 
     return h('div', {
-      className: 'lg:col-span-7 rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:p-8 flex flex-col gap-6 shadow-sm'
+      className: 'rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:p-8 flex flex-col gap-6 shadow-sm w-full'
     }, [
       // Card Header
       h('div', {
@@ -358,7 +508,7 @@
         h('button', {
           type: 'button',
           onClick: () => setStatus({ type: null, message: '' }),
-          className: 'self-start mt-1 px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-900 text-emerald-100 text-xs font-code-block transition-colors'
+          className: 'self-start mt-1 px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-900 text-emerald-100 text-xs font-code-block transition-colors cursor-pointer'
         }, 'Send Another Message')
       ]),
 
@@ -374,17 +524,17 @@
         h('button', {
           type: 'button',
           onClick: () => setStatus({ type: null, message: '' }),
-          className: 'text-red-400 hover:text-white'
+          className: 'text-red-400 hover:text-white cursor-pointer'
         }, '✕')
       ]),
 
-      // Form Element
+      // Contact Form
       h('form', {
         key: 'form',
         onSubmit: handleSubmit,
         className: 'flex flex-col gap-4'
       }, [
-        // Name and Email row
+        // Name & Email
         h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-4' }, [
           h('div', { className: 'flex flex-col gap-1.5' }, [
             h('label', { htmlFor: 'react_fullName', className: 'text-xs font-code-block text-on-surface-variant' },
@@ -468,20 +618,34 @@
   }
 
   // =========================================================================
-  // BOOTSTRAP: Mount React Components into DOM
+  // BOOTSTRAP: Mount React Components into DOM with safe lifecycle detection
   // =========================================================================
-  window.addEventListener('DOMContentLoaded', () => {
-    // 1. Mount System Telemetry Widget (Hero or Header)
+  function mountReactComponents() {
+    // 1. Mount System Telemetry Widget (Hero)
     const telemetryContainer = document.getElementById('react-telemetry-root');
-    if (telemetryContainer) {
+    if (telemetryContainer && !telemetryContainer.hasAttribute('data-react-mounted')) {
+      telemetryContainer.setAttribute('data-react-mounted', 'true');
       const initialTelemetry = window.INITIAL_TELEMETRY || null;
       const root = window.ReactDOM.createRoot(telemetryContainer);
       root.render(h(SystemTelemetry, { initialTelemetry }));
     }
 
-    // 2. Mount Interactive Project Explorer
+    // 2. Mount Interactive Skills Matrix
+    const skillsContainer = document.getElementById('react-skills-root');
+    if (skillsContainer && !skillsContainer.hasAttribute('data-react-mounted')) {
+      skillsContainer.setAttribute('data-react-mounted', 'true');
+      const initialSkills = window.INITIAL_SKILLS || [];
+      const root = window.ReactDOM.createRoot(skillsContainer);
+      root.render(h(SkillsMatrix, { initialSkills }));
+      // Hide static fallback if present
+      const skillsFallback = document.getElementById('skills-fallback');
+      if (skillsFallback) skillsFallback.style.display = 'none';
+    }
+
+    // 3. Mount Interactive Project Explorer
     const projectsContainer = document.getElementById('react-projects-root');
-    if (projectsContainer) {
+    if (projectsContainer && !projectsContainer.hasAttribute('data-react-mounted')) {
+      projectsContainer.setAttribute('data-react-mounted', 'true');
       const initialProjects = window.INITIAL_PROJECTS || [];
       const root = window.ReactDOM.createRoot(projectsContainer);
       root.render(h(ProjectExplorer, { initialProjects }));
@@ -490,17 +654,27 @@
       if (fallback) fallback.style.display = 'none';
     }
 
-    // 3. Mount Interactive AJAX Contact Form
+    // 4. Mount Interactive AJAX Contact Form
     const contactContainer = document.getElementById('react-contact-root');
-    if (contactContainer) {
+    if (contactContainer && !contactContainer.hasAttribute('data-react-mounted')) {
+      contactContainer.setAttribute('data-react-mounted', 'true');
       const root = window.ReactDOM.createRoot(contactContainer);
       root.render(h(InteractiveContactForm));
       // Hide static fallback form
+      const staticContainer = document.getElementById('staticContactContainer');
+      if (staticContainer) staticContainer.style.display = 'none';
       const fallbackForm = document.getElementById('portfolioContactForm');
       if (fallbackForm && fallbackForm.parentElement) {
         fallbackForm.parentElement.style.display = 'none';
       }
     }
-  });
+  }
+
+  // Ensure mounting runs whether script executes before or after DOMContentLoaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountReactComponents);
+  } else {
+    mountReactComponents();
+  }
 
 })();

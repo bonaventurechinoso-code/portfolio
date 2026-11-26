@@ -116,7 +116,10 @@
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- React Interactive Skills Matrix Root -->
+    <div id="react-skills-root"></div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="skills-fallback">
       {% for tier in skills %}
       <div
         class="rounded-xl border border-outline-variant bg-surface-container-low p-6 flex flex-col justify-between gap-6 hover:border-outline transition-colors">
@@ -474,6 +477,9 @@
 </div>
 
 <!-- INITIAL CLIENT PROPS FOR REACT 18 HYDRATION -->
+<script type="application/json" id="initial-skills-data">
+  {{ skills | tojson | safe }}
+</script>
 <script type="application/json" id="initial-projects-data">
   {{ projects | tojson | safe }}
 </script>
@@ -482,6 +488,15 @@
 </script>
 <script>
   (function () {
+    try {
+      var sEl = document.getElementById('initial-skills-data');
+      if (sEl && sEl.textContent) {
+        window.INITIAL_SKILLS = JSON.parse(sEl.textContent);
+      }
+    } catch (e) {
+      window.INITIAL_SKILLS = [];
+    }
+
     try {
       var pEl = document.getElementById('initial-projects-data');
       if (pEl && pEl.textContent) {

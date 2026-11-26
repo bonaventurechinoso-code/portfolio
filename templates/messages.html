@@ -11,20 +11,20 @@
         <span class="font-code-block text-xs uppercase text-primary tracking-wider">Internal Admin Console</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-        Contact Form Inquiries (messages.txt)
+        Contact Form Inquiries (messages.txt &amp; Redis)
       </h1>
     </div>
     <div class="flex flex-wrap items-center gap-3">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-xs font-code-block text-on-surface-variant">
-        <span class="size-2 rounded-full {% if telemetry and telemetry.redis_connected %}bg-emerald-400 animate-pulse{% else %}bg-amber-400{% endif %}"></span>
-        <span>Redis: {% if telemetry and telemetry.redis_connected %}Active{% else %}Fallback{% endif %}</span>
+      <span id="redisStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-xs font-code-block text-on-surface-variant">
+        <span id="redisDot" class="size-2 rounded-full {% if telemetry and telemetry.redis_connected %}bg-emerald-400 animate-pulse{% else %}bg-amber-400{% endif %}"></span>
+        <span id="redisText">Redis: {% if telemetry and telemetry.redis_connected %}Active{% else %}Fallback{% endif %}</span>
       </span>
       <span class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-xs font-code-block text-on-surface-variant">
-        Total: {{ messages|length }}
+        Total: <span id="messagesCount" class="font-bold text-white">{{ messages|length }}</span>
       </span>
-      <button onclick="window.location.reload()" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs font-code-block text-slate-200 hover:text-white hover:border-slate-500 transition-all cursor-pointer">
-        <span class="material-symbols-outlined text-sm">sync</span>
-        <span>Refresh (AJAX)</span>
+      <button id="ajaxRefreshBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs font-code-block text-slate-200 hover:text-white hover:border-slate-500 transition-all cursor-pointer">
+        <span id="refreshIcon" class="material-symbols-outlined text-sm">sync</span>
+        <span id="refreshText">Refresh (AJAX)</span>
       </button>
       <a href="{{ url_for('index') }}" class="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
@@ -33,10 +33,10 @@
     </div>
   </div>
 
-  {% if messages %}
-    <div class="flex flex-col gap-4">
+  <div id="messagesContainer" class="flex flex-col gap-4">
+    {% if messages %}
       {% for msg in messages|reverse %}
-        <div class="rounded-xl border border-outline-variant bg-surface-container-low p-5 flex flex-col gap-3 hover:border-outline transition-colors">
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low p-5 flex flex-col gap-3 hover:border-outline transition-colors message-card">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-outline-variant/40 pb-3">
             <div class="flex items-center gap-3">
               <div class="size-8 rounded bg-primary-container/10 text-primary-container flex items-center justify-center font-bold text-xs">
@@ -64,19 +64,105 @@
           </div>
         </div>
       {% endfor %}
-    </div>
-  {% else %}
-    <div class="rounded-xl border border-outline-variant bg-surface-container-low p-12 text-center flex flex-col items-center justify-center">
-      <span class="material-symbols-outlined text-4xl text-outline mb-3">mark_email_read</span>
-      <h3 class="text-base font-bold text-white mb-1">No Messages Yet</h3>
-      <p class="text-xs text-on-surface-variant font-code-block max-w-sm mb-6">
-        When visitors submit the contact form on your portfolio, their submissions will be recorded to messages.txt and logged here.
-      </p>
-      <a href="{{ url_for('index') }}#contact" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950">
-        <span>Go to Contact Form</span>
-      </a>
-    </div>
-  {% endif %}
+    {% else %}
+      <div id="noMessagesPlaceholder" class="rounded-xl border border-outline-variant bg-surface-container-low p-12 text-center flex flex-col items-center justify-center">
+        <span class="material-symbols-outlined text-4xl text-outline mb-3">mark_email_read</span>
+        <h3 class="text-base font-bold text-white mb-1">No Messages Yet</h3>
+        <p class="text-xs text-on-surface-variant font-code-block max-w-sm mb-6">
+          When visitors submit the contact form on your portfolio, their submissions will be recorded to Redis and messages.txt.
+        </p>
+        <a href="{{ url_for('index') }}#contact" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950">
+          <span>Go to Contact Form</span>
+        </a>
+      </div>
+    {% endif %}
+  </div>
 </section>
-{% endblock %}
 
+<!-- AJAX Messages Live Refresh Script -->
+<script>
+  (function () {
+    const refreshBtn = document.getElementById('ajaxRefreshBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    const refreshText = document.getElementById('refreshText');
+    const countEl = document.getElementById('messagesCount');
+    const container = document.getElementById('messagesContainer');
+    const redisDot = document.getElementById('redisDot');
+    const redisText = document.getElementById('redisText');
+
+    async function loadMessagesAJAX() {
+      if (!refreshBtn) return;
+      refreshBtn.disabled = true;
+      if (refreshIcon) refreshIcon.classList.add('animate-spin', 'text-primary');
+      if (refreshText) refreshText.textContent = 'Updating...';
+
+      try {
+        const res = await fetch('/api/messages', {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const msgs = data.messages || [];
+
+          if (countEl) countEl.textContent = msgs.length;
+
+          // Update Redis status
+          if (data.telemetry) {
+            const isConn = data.telemetry.redis_connected;
+            if (redisDot) {
+              redisDot.className = `size-2 rounded-full ${isConn ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`;
+            }
+            if (redisText) {
+              redisText.textContent = `Redis: ${isConn ? 'Active' : 'Fallback'}`;
+            }
+          }
+
+          if (msgs.length > 0 && container) {
+            container.innerHTML = msgs.map(msg => `
+              <div class="rounded-xl border border-outline-variant bg-surface-container-low p-5 flex flex-col gap-3 hover:border-outline transition-colors message-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-outline-variant/40 pb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="size-8 rounded bg-primary-container/10 text-primary-container flex items-center justify-center font-bold text-xs">
+                      ${(msg.name || 'A')[0].toUpperCase()}
+                    </div>
+                    <div>
+                      <span class="text-white font-semibold text-sm">${escapeHtml(msg.name || 'Anonymous')}</span>
+                      <span class="text-outline text-xs ml-2 font-code-block">&lt;${escapeHtml(msg.email || '')}&gt;</span>
+                    </div>
+                  </div>
+                  <div class="text-[11px] font-code-block text-outline flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-xs">schedule</span>
+                    <span>${escapeHtml(msg.timestamp || '')}</span>
+                  </div>
+                </div>
+                ${msg.subject ? `<div class="text-xs font-code-block text-primary font-medium">Subject: ${escapeHtml(msg.subject)}</div>` : ''}
+                <div class="text-sm text-on-surface leading-relaxed whitespace-pre-wrap bg-surface-container/50 p-3.5 rounded-lg border border-outline-variant/30 font-body-md">
+                  ${escapeHtml(msg.message || '')}
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (err) {
+        console.error('[AJAX Messages Error]:', err);
+      } finally {
+        setTimeout(() => {
+          if (refreshBtn) refreshBtn.disabled = false;
+          if (refreshIcon) refreshIcon.classList.remove('animate-spin', 'text-primary');
+          if (refreshText) refreshText.textContent = 'Refresh (AJAX)';
+        }, 300);
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', loadMessagesAJAX);
+    }
+  })();
+</script>
+{% endblock %}

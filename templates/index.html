@@ -246,6 +246,48 @@
   </section>
 
   <!-- ======================================================= -->
+  <!-- WORK EXPERIENCE SECTION -->
+  <!-- ======================================================= -->
+  <section class="flex flex-col gap-8 scroll-mt-24" id="experience">
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-2 text-primary font-code-block text-xs uppercase tracking-wider">
+        <span class="material-symbols-outlined text-sm">work</span>
+        <span>CAREER HISTORY &amp; ROLES</span>
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-white font-headline-lg">
+        Work Experience
+      </h2>
+      <p class="text-sm sm:text-base text-on-surface-variant max-w-2xl leading-relaxed">
+        Proven track record building enterprise applications, multi-tenant platforms, and providing mission-critical IT infrastructure support.
+      </p>
+    </div>
+
+    <!-- Experience Cards -->
+    <div class="flex flex-col gap-6">
+      {% for item in work_experience %}
+      <div
+        class="rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:p-6 flex flex-col md:flex-row justify-between gap-6 hover:border-outline transition-colors">
+        <div class="flex flex-col gap-2 flex-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-2.5 py-1 rounded text-[10px] font-code-block font-semibold border border-primary/40 text-primary bg-primary/10">
+              {{ item.period }}
+            </span>
+            <span class="text-xs font-code-block text-outline">{{ item.location }}</span>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-white mb-1">{{ item.role }}</h3>
+            <div class="text-sm font-semibold text-primary font-code-block">{{ item.company }}</div>
+          </div>
+          <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+            {{ item.description }}
+          </p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ======================================================= -->
   <!-- EDUCATION & TIMELINE SECTION -->
   <!-- ======================================================= -->
   <section class="flex flex-col gap-8 scroll-mt-24" id="timeline">

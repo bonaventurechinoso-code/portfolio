@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ profile.name }} - Resume</title>
+  <title>{{ profile.name_caps|default('BONAVENTURE CHINONSO MABIA') }} - Resume</title>
   <style>
     @page {
       size: A4;
@@ -78,16 +78,16 @@
     }
 
     header {
-      margin-bottom: 12pt;
+      margin-bottom: 14pt;
     }
 
     .name {
       font-size: 22pt;
       font-weight: bold;
       color: #111111;
-      margin: 0 0 3pt 0;
+      margin: 0 0 4pt 0;
       line-height: 1.15;
-      text-transform: none;
+      letter-spacing: 0.5px;
     }
 
     .title {
@@ -100,16 +100,13 @@
     .contact-line {
       font-size: 10pt;
       color: #111111;
-      margin: 0 0 12pt 0;
+      margin: 0 0 3pt 0;
       line-height: 1.4;
       word-wrap: break-word;
     }
 
     .contact-line a {
-      text-decoration: none;
-    }
-
-    .contact-line a:hover {
+      color: #111111;
       text-decoration: underline;
     }
 
@@ -126,57 +123,28 @@
       page-break-after: avoid;
     }
 
-    .summary-text {
+    .section-content {
       margin: 0 0 8pt 0;
-      text-align: justify;
       line-height: 1.45;
     }
 
-    .skills-block {
-      margin: 0 0 8pt 0;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .skills-category {
-      margin: 0 0 4pt 0;
+    .work-item, .project-item, .education-item {
+      margin: 0 0 6pt 0;
       line-height: 1.4;
-    }
-
-    .skills-label {
-      font-weight: bold;
-    }
-
-    .entry {
-      margin: 0 0 9pt 0;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .entry-header {
+    .item-heading {
       font-size: 11pt;
       font-weight: bold;
-      margin: 0 0 1pt 0;
-    }
-
-    .entry-meta {
-      font-size: 10pt;
       margin: 0 0 2pt 0;
     }
 
-    .entry-desc {
+    .item-desc {
+      font-size: 10.5pt;
       margin: 0 0 2pt 0;
       line-height: 1.4;
-    }
-
-    .entry-stack {
-      font-size: 10pt;
-      margin: 0;
-      line-height: 1.4;
-    }
-
-    .entry-stack-label {
-      font-weight: bold;
     }
   </style>
 </head>
@@ -192,88 +160,70 @@
 
   <!-- Header -->
   <header>
-    <div class="name">{{ profile.name }}</div>
-    <div class="title">{{ profile.title }}</div>
+    <div class="name">BONAVENTURE CHINONSO MABIA</div>
+    <div class="title">Full-Stack Software Engineer</div>
     <div class="contact-line">
-      <a href="mailto:{{ profile.email }}">{{ profile.email }}</a> &bull;
-      <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">github.com/{{ profile.github_username }}</a> &bull;
-      <span>{{ profile.timezone }}</span>
+      Awka, Anambra State, Nigeria &nbsp;|&nbsp; Phone: +234 810 703 8909 &nbsp;|&nbsp; Email: <a href="mailto:bonaventure.chinoso@gmail.com">bonaventure.chinoso@gmail.com</a>
+    </div>
+    <div class="contact-line">
+      <a href="http://linkedin.com/in/bonaventure-mabia-b82183177" target="_blank" rel="noopener noreferrer">http://linkedin.com/in/bonaventure-mabia-b82183177</a> &nbsp;|&nbsp;
+      <a href="http://github.com/bonaventurechinoso-code" target="_blank" rel="noopener noreferrer">http://github.com/bonaventurechinoso-code</a> &nbsp;|&nbsp;
+      <a href="http://bonaveeict.com.ng" target="_blank" rel="noopener noreferrer">http://bonaveeict.com.ng</a>
     </div>
   </header>
 
-  <!-- Professional Summary -->
+  <!-- Summary -->
   <section>
-    <div class="section-title">PROFESSIONAL SUMMARY</div>
-    <p class="summary-text">
-      {{ profile.hero_bio }}
-    </p>
-  </section>
-
-  <!-- Technical Competencies -->
-  <section>
-    <div class="section-title">CORE TECHNICAL COMPETENCIES</div>
-    <div class="skills-block">
-      {% for tier in skills %}
-      <div class="skills-category">
-        <span class="skills-label">{{ tier.category }}:</span>
-        <span>{{ tier.skills | join(', ') }}</span>
-      </div>
-      {% endfor %}
+    <div class="section-title">SUMMARY</div>
+    <div class="section-content">
+      Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. Builder of School ERP &mdash; multi-tenant platform for staff and student lifecycle management.
     </div>
   </section>
 
-  <!-- Featured Projects -->
+  <!-- Work Experience -->
   <section>
-    <div class="section-title">ENGINEERED SYSTEMS &amp; KEY PROJECTS</div>
-    {% for project in projects %}
-    <div class="entry">
-      <div class="entry-header">
-        {{ project.title }}
-      </div>
-      <div class="entry-meta">
-        {% if project.demo_url and project.demo_url.startswith('http') %}
-        <span>Live Demo: <a href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer">{{ project.demo_url }}</a></span>
-        {% endif %}
-        {% if project.source_url %}
-        {% if project.demo_url and project.demo_url.startswith('http') %} &bull; {% endif %}
-        <span>Source Code: <a href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">{{ project.source_url }}</a></span>
-        {% endif %}
-      </div>
-      <p class="entry-desc">
-        {{ project.description }}
-      </p>
-      <div class="entry-stack">
-        <span class="entry-stack-label">Stack Architecture:</span>
-        {% for spec in project.specs %}
-        <span>{{ spec.label }}: {{ spec.value }}{% if not loop.last %} | {% endif %}</span>
-        {% endfor %}
-      </div>
+    <div class="section-title">WORK EXPERIENCE</div>
+    <div class="work-item">
+      <div class="item-heading">Founder &amp; Software Engineer &mdash; BonaveeICT | Awka | 2023 &mdash; Present</div>
     </div>
-    {% endfor %}
+    <div class="work-item">
+      <div class="item-heading">IT Assistant &mdash; AIRS | Awka | 2019 &mdash; 2026</div>
+    </div>
   </section>
 
-  <!-- Education & Technical Milestones -->
+  <!-- Core Skills -->
   <section>
-    <div class="section-title">EDUCATION &amp; TECHNICAL MILESTONES</div>
-    {% for item in education %}
-    <div class="entry">
-      <div class="entry-header">
-        {{ item.title }} &mdash; {{ item.institution }}
-      </div>
-      <div class="entry-meta">
-        <strong>Status:</strong> {{ item.status }}
-      </div>
-      <p class="entry-desc">
-        {{ item.description }}
-      </p>
-      {% if item.tags %}
-      <div class="entry-stack">
-        <span class="entry-stack-label">Core Competencies:</span>
-        <span>{{ item.tags | join(', ') }}</span>
-      </div>
-      {% endif %}
+    <div class="section-title">CORE SKILLS</div>
+    <div class="section-content">
+      TypeScript, JavaScript, Python, Java, HTML, CSS, React, Next.js, Django, Flask, Node.js, Express.js, PostgreSQL, SQL, Redis, Docker, Git, Linux, PWA
     </div>
-    {% endfor %}
+  </section>
+
+  <!-- Projects -->
+  <section>
+    <div class="section-title">PROJECTS</div>
+    <div class="project-item">
+      <div class="item-heading">School ERP (<a href="http://bonaveeict.com.ng" target="_blank" rel="noopener noreferrer">bonaveeict.com.ng</a>)</div>
+      <div class="item-desc">Multi-tenant platform for staff and student lifecycle management.</div>
+    </div>
+    <div class="project-item">
+      <div class="item-heading">Portfolio</div>
+      <div class="item-desc">Personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies.</div>
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section>
+    <div class="section-title">EDUCATION</div>
+    <div class="education-item">
+      <div class="item-heading">HND Computer Science &mdash; Federal Polytechnic Oko | Second Class Lower</div>
+    </div>
+    <div class="education-item">
+      <div class="item-heading">ND Computer Science &mdash; Federal Polytechnic Oko</div>
+    </div>
+    <div class="education-item">
+      <div class="item-heading">Diploma Software Engineering &mdash; SEDI, Nwafor Orizu College of Education, Nsugbe</div>
+    </div>
   </section>
 
 </body>

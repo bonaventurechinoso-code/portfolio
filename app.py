@@ -4,7 +4,7 @@ import sys
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, Response, send_file
 from config import Config
-from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS
+from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS, WORK_EXPERIENCE, CORE_SKILLS
 import cache
 
 sys.dont_write_bytecode = True
@@ -27,6 +27,8 @@ def create_app(config_class=Config):
             "index.html",
             profile=PROFILE,
             skills=SKILLS,
+            core_skills=CORE_SKILLS,
+            work_experience=WORK_EXPERIENCE,
             projects=PROJECTS,
             education=EDUCATION,
             social_links=SOCIAL_LINKS,
@@ -82,6 +84,8 @@ def create_app(config_class=Config):
         data = {
             "profile": PROFILE,
             "skills": SKILLS,
+            "core_skills": CORE_SKILLS,
+            "work_experience": WORK_EXPERIENCE,
             "projects": PROJECTS,
             "education": EDUCATION,
             "social_links": SOCIAL_LINKS,
@@ -302,6 +306,8 @@ def create_app(config_class=Config):
             "resume.html",
             profile=PROFILE,
             skills=SKILLS,
+            core_skills=CORE_SKILLS,
+            work_experience=WORK_EXPERIENCE,
             projects=PROJECTS,
             education=EDUCATION,
             social_links=SOCIAL_LINKS
@@ -318,6 +324,8 @@ def create_app(config_class=Config):
                 "resume_pdf.html",
                 profile=PROFILE,
                 skills=SKILLS,
+                core_skills=CORE_SKILLS,
+                work_experience=WORK_EXPERIENCE,
                 projects=PROJECTS,
                 education=EDUCATION,
                 social_links=SOCIAL_LINKS
@@ -333,6 +341,8 @@ def create_app(config_class=Config):
             "resume_pdf.html",
             profile=PROFILE,
             skills=SKILLS,
+            core_skills=CORE_SKILLS,
+            work_experience=WORK_EXPERIENCE,
             projects=PROJECTS,
             education=EDUCATION,
             social_links=SOCIAL_LINKS
@@ -356,18 +366,27 @@ def create_app(config_class=Config):
         # Fallback text format if PDF is unavailable
         resume_text = (
             f"=======================================================\n"
-            f"{PROFILE['name'].upper()}\n"
-            f"{PROFILE['title']}\n"
-            f"Email: {PROFILE['email']} | Timezone: {PROFILE['timezone']}\n"
+            f"BONAVENTURE CHINONSO MABIA\n"
+            f"Full-Stack Software Engineer\n"
+            f"Awka, Anambra State, Nigeria | Phone: +234 810 703 8909 | Email: bonaventure.chinoso@gmail.com\n"
+            f"LinkedIn: http://linkedin.com/in/bonaventure-mabia-b82183177 | GitHub: http://github.com/bonaventurechinoso-code | Website: http://bonaveeict.com.ng\n"
             f"=======================================================\n\n"
-            f"PROFILE SUMMARY:\n{PROFILE['hero_bio']}\n\n"
-            f"CORE ARCHITECTURES & PROJECTS:\n"
-            f"1. School ERP - Multi-tenant, Multi-tier Staff and Students Lifecycle\n"
-            f"2. BCM Portfolio\n\n"
+            f"SUMMARY:\n"
+            f"Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. Builder of School ERP — multi-tenant platform for staff and student lifecycle management.\n\n"
+            f"WORK EXPERIENCE:\n"
+            f"- Founder & Software Engineer — BonaveeICT | Awka | 2023 — Present\n"
+            f"- IT Assistant — AIRS | Awka | 2019 — 2026\n\n"
+            f"CORE SKILLS:\n"
+            f"TypeScript, JavaScript, Python, Java, HTML, CSS, React, Next.js, Django, Flask, Node.js, Express.js, PostgreSQL, SQL, Redis, Docker, Git, Linux, PWA\n\n"
+            f"PROJECTS:\n"
+            f"- School ERP (bonaveeict.com.ng)\n"
+            f"  Multi-tenant platform for staff and student lifecycle management.\n"
+            f"- Portfolio\n"
+            f"  Personal portfolio website.\n\n"
             f"EDUCATION:\n"
-            f"- Higher National Diploma (HND) in Computer Science (Federal Poly Oko)\n"
-            f"- National Diploma (ND) in Computer Science (Federal Poly Oko)\n"
-            f"- Diploma in Software Engineering (SEDI Nsugbe)\n"
+            f"- HND Computer Science — Federal Polytechnic Oko | Second Class Lower\n"
+            f"- ND Computer Science — Federal Polytechnic Oko\n"
+            f"- Diploma Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe\n"
         )
         return Response(
             resume_text,

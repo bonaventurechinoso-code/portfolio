@@ -1,26 +1,34 @@
 """
 Portfolio Data Source
-Bonaventure Chinonso Mabia - Full-Stack Software & DevOps Engineer
+Bonaventure Chinonso Mabia - Full-Stack Software Engineer
 """
 
 PROFILE = {
     "name": "Bonaventure Chinonso Mabia",
-    "title": "Full-Stack Software & DevOps Engineer",
+    "name_caps": "BONAVENTURE CHINONSO MABIA",
+    "title": "Full-Stack Software Engineer",
     "avatar": "images/bonaventure-passport.jpg",
-    "github": "https://github.com/bonaventurechinoso-code",
+    "location": "Awka, Anambra State, Nigeria",
+    "phone": "+234 810 703 8909",
+    "email": "bonaventure.chinoso@gmail.com",
+    "linkedin": "http://linkedin.com/in/bonaventure-mabia-b82183177",
+    "website": "http://bonaveeict.com.ng",
+    "github": "http://github.com/bonaventurechinoso-code",
     "github_username": "bonaventurechinoso-code",
     "availability_status": "AVAILABLE FOR HIGH-IMPACT SOFTWARE ENGINEERING ROLES",
     "availability_badge": "READY FOR HIRE",
     "hero_bio": (
-        "Engineering resilient web applications, distributed APIs, and scalable infrastructure. "
-        "Specializing in robust Python/Django enterprise systems, enterprise Java workflows, "
-        "modular front-end architecture, and zero-downtime deployment automation."
+        "Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. "
+        "Builder of School ERP — multi-tenant platform for staff and student lifecycle management."
     ),
-    "email": "bonaventure.chinoso@gmail.com",
+    "summary": (
+        "Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. "
+        "Builder of School ERP — multi-tenant platform for staff and student lifecycle management."
+    ),
     "timezone": "WAT / UTC+1 · Flexible Remote Overlap",
     "availability_description": (
         "Available for full-time engineering roles, high-impact remote distributed teams, "
-        "and DevOps contract engagements with full timezone overlap adaptability."
+        "and software engineering engagements with full timezone overlap adaptability."
     ),
     "architecture_highlights": [
         {
@@ -33,76 +41,108 @@ PROFILE = {
         {
             "tag": "CORE STACK",
             "title": "Full-Stack Polyglot",
-            "subtitle": "Python/Django, Java, Modern JS",
+            "subtitle": "TypeScript, Python, Java, React",
             "icon": "terminal",
             "status_icon": "integration_instructions"
         },
         {
             "tag": "INFRASTRUCTURE",
-            "title": "DevOps Ready",
-            "subtitle": "Automated CI/CD & Linux Admin",
+            "title": "DevOps & Cloud",
+            "subtitle": "Docker, Linux & Redis Pipelines",
             "icon": "deployed_code",
             "status_icon": "published_with_changes"
         }
     ]
 }
 
+WORK_EXPERIENCE = [
+    {
+        "id": "bonaveeict",
+        "role": "Founder & Software Engineer",
+        "company": "BonaveeICT",
+        "location": "Awka",
+        "period": "2023 — Present",
+        "title": "Founder & Software Engineer — BonaveeICT | Awka | 2023 — Present",
+        "description": "Founder and software engineer. Lead architecture and development of enterprise web applications and builder of School ERP — multi-tenant platform for staff and student lifecycle management."
+    },
+    {
+        "id": "airs",
+        "role": "IT Assistant",
+        "company": "AIRS",
+        "location": "Awka",
+        "period": "2019 — 2026",
+        "title": "IT Assistant — AIRS | Awka | 2019 — 2026",
+        "description": "IT support, enterprise systems assistance, database records maintenance, and technical infrastructure operations."
+    }
+]
+
+CORE_SKILLS = [
+    "TypeScript",
+    "JavaScript",
+    "Python",
+    "Java",
+    "HTML",
+    "CSS",
+    "React",
+    "Next.js",
+    "Django",
+    "Flask",
+    "Node.js",
+    "Express.js",
+    "PostgreSQL",
+    "SQL",
+    "Redis",
+    "Docker",
+    "Git",
+    "Linux",
+    "PWA"
+]
+
 SKILLS = [
     {
         "id": "frontend",
-        "category": "Front-End Tier",
-        "subtitle": "Client Architecture",
-        "badge": "UI/UX",
+        "category": "Front-End",
+        "subtitle": "Client Architecture & Modern UI",
+        "badge": "FRONTEND",
         "icon": "web",
         "skills": [
-            "Tailwind CSS",
+            "TypeScript",
+            "JavaScript",
             "React",
             "Next.js",
-            "TypeScript",
-            "JavaScript (ES6+)",
-            "Responsive UI & DOM Engineering",
-            "HTML5 & Semantic Web",
-            "CSS3 & Bootstrap Framework",
-            "Flexbox/Grid",
-            "DOM API",
-            "PWA & Service Workers"
+            "HTML",
+            "CSS",
+            "PWA"
         ]
     },
     {
         "id": "backend",
-        "category": "Back-End & Data",
-        "subtitle": "Services & Schema",
-        "badge": "SERVER",
+        "category": "Back-End & Databases",
+        "subtitle": "APIs, Frameworks & Data Stores",
+        "badge": "BACKEND",
         "icon": "dns",
         "skills": [
+            "Python",
+            "Java",
+            "Django",
             "Flask",
-            "Python & Django Framework",
             "Node.js",
             "Express.js",
-            "Java (Core & OOP)",
-            "SQL & PostgreSQL Engineering",
-            "RESTful API Design & Auth",
-            "Data Modeling",
-            "Django REST"
+            "PostgreSQL",
+            "SQL",
+            "Redis"
         ]
     },
     {
         "id": "devops",
-        "category": "DevOps & Infra",
-        "subtitle": "Cloud & Automation",
-        "badge": "OPS",
+        "category": "DevOps & Systems",
+        "subtitle": "Containers, VCS & OS",
+        "badge": "DEVOPS",
         "icon": "settings_suggest",
         "skills": [
             "Docker",
-            "Linux System Administration",
-            "CI/CD Automation Pipelines",
-            "GitLab CI/CD",
-            "Git, GitHub & GitLab",
-            "Deployment & Health Monitoring",
-            "Nginx / Gunicorn",
-            "Log Monitoring",
-            "Vercel",
-            "Render"
+            "Git",
+            "Linux"
         ]
     }
 ]
@@ -110,87 +150,91 @@ SKILLS = [
 PROJECTS = [
     {
         "id": "school-erp",
-        "badge": "Multi-Tenant & Multi-Tier",
-        "title": "School ERP - Multi-tenant, Multi-tier Staff and Students Lifecycle",
+        "badge": "Multi-Tenant Platform",
+        "title": "School ERP (bonaveeict.com.ng)",
         "description": (
-            "School ERP built to manage the full lifecycle of staff and students for multiple schools "
-            "(tenants) on one system. Handles student admission and enrollment, course registry, "
-            "grading and GPA, and staff records, using a multi-tier architecture."
+            "Multi-tenant platform for staff and student lifecycle management. "
+            "Handles student admission and enrollment, course registry, grading and GPA, "
+            "and staff records across multiple institutions."
         ),
         "image": "images/project-portal.jpg",
         "specs": [
-            {"label": "Back-End", "value": "Java Core + OOP"},
-            {"label": "Database", "value": "SQL Server / PostgreSQL"},
-            {"label": "Front-End", "value": "HTML/CSS/JS, PWA"}
+            {"label": "Architecture", "value": "Multi-tenant, Multi-tier"},
+            {"label": "Back-End", "value": "Java, Python, SQL"},
+            {"label": "Front-End", "value": "React, PWA, HTML/CSS"}
         ],
-        "demo_url": "https://bonaveeict.com.ng",
+        "demo_url": "http://bonaveeict.com.ng",
         "demo_label": "LIVE DEMO"
     },
     {
         "id": "bcm-portfolio",
-        "badge": "Personal Portfolio",
-        "title": "BCM Portfolio",
+        "badge": "Portfolio & Systems",
+        "title": "Portfolio",
         "description": (
-            "My personal portfolio site built to show my profile, skills, projects and contact. "
-            "Engineered with Python/Flask backend, React 18 interactive components, asynchronous AJAX data pipelines, and Redis caching."
+            "Personal portfolio website engineered with Python/Flask backend, React 18 interactive components, "
+            "asynchronous AJAX data pipelines, and Redis caching."
         ),
         "image": "images/project-erp.jpg",
         "specs": [
             {"label": "Back-End", "value": "Python, Flask, Redis"},
-            {"label": "Front-End", "value": "React 18, AJAX, HTML/CSS, JS"}
+            {"label": "Front-End", "value": "React 18, AJAX, HTML, CSS"}
         ],
         "demo_url": "/",
         "demo_label": "LIVE DEMO",
-        "source_url": "https://github.com/bonaventurechinoso-code/portfolio"
+        "source_url": "http://github.com/bonaventurechinoso-code/portfolio"
     }
 ]
 
 EDUCATION = [
     {
         "id": "hnd",
-        "badge": "ACADEMIC DEGREE",
+        "badge": "HIGHER NATIONAL DIPLOMA",
         "badge_style": "border-primary/40 text-primary bg-primary/10",
-        "status": "Completed with Distinction",
-        "title": "Higher National Diploma (HND) in Computer Science",
+        "status": "Second Class Lower",
+        "title": "HND Computer Science",
         "institution": "Federal Polytechnic Oko",
+        "grade": "Second Class Lower",
+        "line": "HND Computer Science — Federal Polytechnic Oko | Second Class Lower",
         "description": (
-            "Advanced coursework in distributed systems analysis, relational database normalization, "
-            "high-level computer network protocols, advanced algorithms, and software testing lifecycles."
+            "Advanced coursework in software engineering, database management systems, "
+            "systems analysis, algorithms, and networking."
         ),
-        "tags": ["Systems Analysis", "Database Design", "Algorithms", "Network Systems"]
+        "tags": ["Systems Analysis", "Database Systems", "Algorithms", "Software Engineering"]
     },
     {
         "id": "nd",
-        "badge": "FOUNDATIONAL DIPLOMA",
+        "badge": "NATIONAL DIPLOMA",
         "badge_style": "border-secondary/40 text-secondary bg-secondary/10",
-        "status": "Computer Science",
-        "title": "National Diploma (ND) in Computer Science",
+        "status": "Completed",
+        "title": "ND Computer Science",
         "institution": "Federal Polytechnic Oko",
+        "line": "ND Computer Science — Federal Polytechnic Oko",
         "description": (
-            "Intensive foundation in procedural and object-oriented programming fundamentals, computational logic, "
-            "data structures, discrete mathematics, and software lifecycle principles."
+            "Comprehensive foundation in computer programming, computational logic, "
+            "data structures, and computer systems."
         ),
-        "tags": ["OOP Fundamentals", "Logic Design", "Data Structures", "Software Lifecycle"]
+        "tags": ["Programming", "Data Structures", "Computer Logic", "Operating Systems"]
     },
     {
-        "id": "practicum",
-        "badge": "PROFESSIONAL IMMERSION",
+        "id": "diploma",
+        "badge": "PROFESSIONAL DIPLOMA",
         "badge_style": "border-tertiary/40 text-tertiary bg-tertiary/10",
-        "status": "Full-Stack Practicum",
-        "title": "Hands-on Diploma in Software Engineering",
-        "institution": "SEDI, Nsugbe College of Education",
+        "status": "Completed",
+        "title": "Diploma Software Engineering",
+        "institution": "SEDI, Nwafor Orizu College of Education, Nsugbe",
+        "line": "Diploma Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe",
         "description": (
-            "Rigorous project-driven immersion in production software engineering workflows, modern MVC backend "
-            "development with Python/Django, database query tuning, and responsive UI integration."
+            "Hands-on professional immersion in full-stack software development, modern application architecture, "
+            "and production coding standards."
         ),
-        "tags": ["Production Coding", "Full-Stack Architecture", "Clean Architecture", "Practical DevOps"]
+        "tags": ["Software Engineering", "Full-Stack Development", "Application Design"]
     }
 ]
 
 SOCIAL_LINKS = [
     {
         "id": "email",
-        "title": "Direct Email",
+        "title": "Official Email",
         "value": "bonaventure.chinoso@gmail.com",
         "href": "mailto:bonaventure.chinoso@gmail.com",
         "icon": "mail",
@@ -198,19 +242,19 @@ SOCIAL_LINKS = [
         "action_icon": "arrow_forward"
     },
     {
-        "id": "whatsapp",
-        "title": "WhatsApp Instant",
-        "value": "Available for quick chats",
-        "href": "https://wa.me/",
-        "icon": "chat",
+        "id": "phone",
+        "title": "Phone / WhatsApp",
+        "value": "+234 810 703 8909",
+        "href": "tel:+2348107038909",
+        "icon": "call",
         "icon_bg": "bg-[#0bda57]/10 text-[#0bda57]",
-        "action_icon": "open_in_new"
+        "action_icon": "call"
     },
     {
         "id": "linkedin",
-        "title": "LinkedIn Network",
-        "value": "Connect professionally",
-        "href": "https://linkedin.com",
+        "title": "LinkedIn Profile",
+        "value": "bonaventure-mabia-b82183177",
+        "href": "http://linkedin.com/in/bonaventure-mabia-b82183177",
         "icon": "badge",
         "icon_bg": "bg-primary-container/10 text-primary-container",
         "action_icon": "open_in_new"
@@ -219,9 +263,18 @@ SOCIAL_LINKS = [
         "id": "github",
         "title": "GitHub Profile",
         "value": "@bonaventurechinoso-code",
-        "href": "https://github.com/bonaventurechinoso-code",
+        "href": "http://github.com/bonaventurechinoso-code",
         "icon": "terminal",
         "icon_bg": "bg-surface-container-highest text-white",
+        "action_icon": "open_in_new"
+    },
+    {
+        "id": "website",
+        "title": "Official Website",
+        "value": "bonaveeict.com.ng",
+        "href": "http://bonaveeict.com.ng",
+        "icon": "language",
+        "icon_bg": "bg-primary-container/10 text-primary-container",
         "action_icon": "open_in_new"
     }
 ]

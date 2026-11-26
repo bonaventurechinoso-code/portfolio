@@ -92,23 +92,63 @@
       <div
         class="flex flex-col gap-1.5 text-xs font-code-block text-on-surface-variant bg-surface-container p-3 sm:p-4 rounded-xl border border-outline-variant/60 w-full sm:w-auto break-all sm:break-normal">
         <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-sm shrink-0">location_on</span>
+          <span>{{ profile.location }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-sm shrink-0">call</span>
+          <a href="tel:{{ profile.phone }}" class="hover:text-primary transition-colors">{{ profile.phone }}</a>
+        </div>
+        <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-primary text-sm shrink-0">mail</span>
           <a href="mailto:{{ profile.email }}" class="hover:text-primary transition-colors">{{ profile.email }}</a>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary text-sm shrink-0">schedule</span>
-          <span>{{ profile.timezone }}</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary text-sm shrink-0">code</span>
+        <div class="flex items-center gap-2 pt-1 border-t border-outline-variant/40">
+          <a href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer"
+            class="hover:text-primary transition-colors">LinkedIn</a>
+          <span>&bull;</span>
           <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer"
-            class="hover:text-primary transition-colors">GitHub: @{{ profile.github_username }}</a>
+            class="hover:text-primary transition-colors">GitHub</a>
+          <span>&bull;</span>
+          <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer"
+            class="hover:text-primary transition-colors">Website</a>
         </div>
       </div>
     </header>
 
     <!-- Document Body -->
     <div class="space-y-8 pt-8">
+
+      <!-- WORK EXPERIENCE -->
+      <section>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-primary text-lg">work</span>
+          <h2 class="text-sm font-bold font-code-block uppercase tracking-wider text-white">Work Experience</h2>
+        </div>
+
+        <div class="space-y-4">
+          {% for work in work_experience %}
+          <div class="p-4 sm:p-5 rounded-xl bg-surface-container/60 border border-outline-variant/60">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+              <h3 class="text-sm sm:text-base font-bold text-white tracking-wide">
+                {{ work.role }} &mdash; <span class="text-primary">{{ work.company }}</span>
+              </h3>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-code-block uppercase px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant">
+                  {{ work.location }}
+                </span>
+                <span class="text-[11px] font-code-block text-primary font-medium">
+                  {{ work.period }}
+                </span>
+              </div>
+            </div>
+            <p class="text-xs text-on-surface-variant leading-relaxed">
+              {{ work.description }}
+            </p>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
 
       <!-- 1. TECHNICAL SKILLS MATRIX -->
       <section>

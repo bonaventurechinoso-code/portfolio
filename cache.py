@@ -80,8 +80,8 @@ def get_total_views():
         try:
             val = client.get("bcm:views:total")
             return int(val) if val else 0
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Redis get_total_views: %s", e)
     return _memory_views
 
 

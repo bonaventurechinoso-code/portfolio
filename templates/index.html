@@ -432,8 +432,31 @@
 </div>
 
 <!-- INITIAL CLIENT PROPS FOR REACT 18 HYDRATION -->
+<script type="application/json" id="initial-projects-data">
+  {{ projects | tojson | safe }}
+</script>
+<script type="application/json" id="initial-telemetry-data">
+  {{ (telemetry if telemetry else {}) | tojson | safe }}
+</script>
 <script>
-  window.INITIAL_PROJECTS = {{ projects | tojson }};
-  window.INITIAL_TELEMETRY = {{ telemetry | tojson if telemetry else '{}' }};
+  (function () {
+    try {
+      var pEl = document.getElementById('initial-projects-data');
+      if (pEl && pEl.textContent) {
+        window.INITIAL_PROJECTS = JSON.parse(pEl.textContent);
+      }
+    } catch (e) {
+      window.INITIAL_PROJECTS = [];
+    }
+
+    try {
+      var tEl = document.getElementById('initial-telemetry-data');
+      if (tEl && tEl.textContent) {
+        window.INITIAL_TELEMETRY = JSON.parse(tEl.textContent);
+      }
+    } catch (e) {
+      window.INITIAL_TELEMETRY = {};
+    }
+  })();
 </script>
 {% endblock %}

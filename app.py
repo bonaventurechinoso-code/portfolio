@@ -103,7 +103,7 @@ def create_app(config_class=Config):
         - Returns structured JSON response
         """
         client_ip = request.headers.get("X-Forwarded-For", request.remote_addr or "127.0.0.1").split(",")[0].strip()
-        allowed, remaining = cache.check_rate_limit(client_ip, max_requests=5, window_seconds=60)
+        allowed, _remaining = cache.check_rate_limit(client_ip, max_requests=5, window_seconds=60)
         if not allowed:
             return jsonify({
                 "success": False,
@@ -389,7 +389,7 @@ def create_app(config_class=Config):
 app = create_app()
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("PORT", "5000"))
     host = os.environ.get("HOST", "0.0.0.0")
     print(f">> Python Portfolio Engine running at http://{host}:{port}")
     app.run(host=host, port=port, debug=Config.DEBUG)

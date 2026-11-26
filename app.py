@@ -173,7 +173,16 @@ def create_app(config_class=Config):
     # -------------------------------------------------------------------------
     @app.route("/resume/pdf", methods=["GET"])
     def view_resume_pdf():
-        """Serve the PDF resume inline for in-browser viewing and sharing."""
+        """Serve the clean ATS PDF resume inline for in-browser viewing and sharing."""
+        if request.args.get("format") == "html" or request.args.get("html") == "1":
+            return render_template(
+                "resume_pdf.html",
+                profile=PROFILE,
+                skills=SKILLS,
+                projects=PROJECTS,
+                education=EDUCATION,
+                social_links=SOCIAL_LINKS
+            )
         pdf_path = os.path.join(app.root_path, "static", "docs", "Bonaventure_Chinonso_Mabia_Resume.pdf")
         if os.path.exists(pdf_path):
             return send_file(
@@ -181,7 +190,14 @@ def create_app(config_class=Config):
                 mimetype="application/pdf",
                 as_attachment=False
             )
-        return redirect(url_for("view_resume"))
+        return render_template(
+            "resume_pdf.html",
+            profile=PROFILE,
+            skills=SKILLS,
+            projects=PROJECTS,
+            education=EDUCATION,
+            social_links=SOCIAL_LINKS
+        )
 
     # -------------------------------------------------------------------------
     # Route: GET /download-resume (Downloadable PDF)

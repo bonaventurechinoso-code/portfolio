@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ profile.name }} - Resume</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #FFFFFF !important;
+      color: #111111 !important;
+      font-family: Arial, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+
+    body {
+      padding: 20mm;
+      max-width: 210mm;
+      margin: 0 auto;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        max-width: 100%;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    .no-print-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 10pt;
+    }
+
+    .no-print-toolbar a,
+    .no-print-toolbar button {
+      background: #111111;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: 9pt;
+      font-weight: 600;
+      border: 1px solid #111111;
+      cursor: pointer;
+    }
+
+    .no-print-toolbar a.secondary,
+    .no-print-toolbar button.secondary {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #cccccc;
+    }
+
+    a {
+      color: #111111;
+      text-decoration: underline;
+    }
+
+    header {
+      margin-bottom: 12pt;
+    }
+
+    .name {
+      font-size: 22pt;
+      font-weight: bold;
+      color: #111111;
+      margin: 0 0 3pt 0;
+      line-height: 1.15;
+      text-transform: none;
+    }
+
+    .title {
+      font-size: 12pt;
+      font-weight: bold;
+      color: #111111;
+      margin: 0 0 5pt 0;
+    }
+
+    .contact-line {
+      font-size: 10pt;
+      color: #111111;
+      margin: 0 0 12pt 0;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .contact-line a {
+      text-decoration: none;
+    }
+
+    .contact-line a:hover {
+      text-decoration: underline;
+    }
+
+    .section-title {
+      font-size: 14pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #111111;
+      border-bottom: 1px solid #111111;
+      margin: 12pt 0 6pt 0;
+      padding-bottom: 2pt;
+      letter-spacing: 0.5px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .summary-text {
+      margin: 0 0 8pt 0;
+      text-align: justify;
+      line-height: 1.45;
+    }
+
+    .skills-block {
+      margin: 0 0 8pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .skills-category {
+      margin: 0 0 4pt 0;
+      line-height: 1.4;
+    }
+
+    .skills-label {
+      font-weight: bold;
+    }
+
+    .entry {
+      margin: 0 0 9pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .entry-header {
+      font-size: 11pt;
+      font-weight: bold;
+      margin: 0 0 1pt 0;
+    }
+
+    .entry-meta {
+      font-size: 10pt;
+      margin: 0 0 2pt 0;
+    }
+
+    .entry-desc {
+      margin: 0 0 2pt 0;
+      line-height: 1.4;
+    }
+
+    .entry-stack {
+      font-size: 10pt;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .entry-stack-label {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Web toolbar when viewed directly in browser (hidden during print / PDF generation) -->
+  <div class="no-print no-print-toolbar">
+    <a href="{{ url_for('index') }}" class="secondary">&larr; Back to Portfolio</a>
+    <a href="{{ url_for('view_resume') }}" class="secondary">Interactive View</a>
+    <a href="{{ url_for('download_resume') }}" class="secondary">Download PDF</a>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="name">{{ profile.name }}</div>
+    <div class="title">{{ profile.title }}</div>
+    <div class="contact-line">
+      <a href="mailto:{{ profile.email }}">{{ profile.email }}</a> &bull;
+      <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">github.com/{{ profile.github_username }}</a> &bull;
+      <span>{{ profile.timezone }}</span>
+    </div>
+  </header>
+
+  <!-- Professional Summary -->
+  <section>
+    <div class="section-title">PROFESSIONAL SUMMARY</div>
+    <p class="summary-text">
+      {{ profile.hero_bio }}
+    </p>
+  </section>
+
+  <!-- Technical Competencies -->
+  <section>
+    <div class="section-title">CORE TECHNICAL COMPETENCIES</div>
+    <div class="skills-block">
+      {% for tier in skills %}
+      <div class="skills-category">
+        <span class="skills-label">{{ tier.category }}:</span>
+        <span>{{ tier.skills | join(', ') }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Featured Projects -->
+  <section>
+    <div class="section-title">ENGINEERED SYSTEMS &amp; KEY PROJECTS</div>
+    {% for project in projects %}
+    <div class="entry">
+      <div class="entry-header">
+        {{ project.title }}
+      </div>
+      <div class="entry-meta">
+        {% if project.demo_url and project.demo_url.startswith('http') %}
+        <span>Live Demo: <a href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer">{{ project.demo_url }}</a></span>
+        {% endif %}
+        {% if project.source_url %}
+        {% if project.demo_url and project.demo_url.startswith('http') %} &bull; {% endif %}
+        <span>Source Code: <a href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">{{ project.source_url }}</a></span>
+        {% endif %}
+      </div>
+      <p class="entry-desc">
+        {{ project.description }}
+      </p>
+      <div class="entry-stack">
+        <span class="entry-stack-label">Stack Architecture:</span>
+        {% for spec in project.specs %}
+        <span>{{ spec.label }}: {{ spec.value }}{% if not loop.last %} | {% endif %}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- Education & Technical Milestones -->
+  <section>
+    <div class="section-title">EDUCATION &amp; TECHNICAL MILESTONES</div>
+    {% for item in education %}
+    <div class="entry">
+      <div class="entry-header">
+        {{ item.title }} &mdash; {{ item.institution }}
+      </div>
+      <div class="entry-meta">
+        <strong>Status:</strong> {{ item.status }}
+      </div>
+      <p class="entry-desc">
+        {{ item.description }}
+      </p>
+      {% if item.tags %}
+      <div class="entry-stack">
+        <span class="entry-stack-label">Core Competencies:</span>
+        <span>{{ item.tags | join(', ') }}</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+</body>
+</html>

@@ -249,9 +249,30 @@
 <!-- ========================================================= -->
 <style>
   @media print {
-    body {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+
+    *, *::before, *::after {
+      background: transparent !important;
+      background-color: #FFFFFF !important;
+      color: #111111 !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
+      color: #111111 !important;
+      font-family: Arial, "Inter", sans-serif !important;
+      font-size: 11pt !important;
+      line-height: 1.45 !important;
+      margin: 0 !important;
+      padding: 0 !important;
     }
 
     header,
@@ -259,41 +280,77 @@
     #mobileDrawer,
     #resumeToolbar,
     #shareToast,
-    .no-print {
+    .no-print,
+    .material-symbols-outlined,
+    .bg-grid-pattern {
       display: none !important;
     }
 
     #resumeDocument {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
+      color: #111111 !important;
       border: none !important;
       padding: 0 !important;
+      margin: 0 !important;
       box-shadow: none !important;
+      max-width: 100% !important;
     }
 
-    #resumeDocument * {
-      color: #0f172a !important;
-      border-color: #cbd5e1 !important;
+    #resumeDocument h1 {
+      font-size: 22pt !important;
+      font-weight: bold !important;
+      color: #111111 !important;
+      margin: 0 0 4pt 0 !important;
     }
 
-    #resumeDocument .text-primary {
-      color: #0284c7 !important;
+    #resumeDocument h2 {
+      font-size: 14pt !important;
+      font-weight: bold !important;
+      text-transform: uppercase !important;
+      color: #111111 !important;
+      border-bottom: 1px solid #111111 !important;
+      padding-bottom: 2pt !important;
+      margin-bottom: 6pt !important;
+    }
+
+    #resumeDocument h3 {
+      font-size: 11pt !important;
+      font-weight: bold !important;
+      color: #111111 !important;
     }
 
     #resumeDocument .bg-surface-container,
     #resumeDocument .bg-surface-container-low,
     #resumeDocument .bg-surface-container-high,
-    #resumeDocument .bg-surface-container-highest {
-      background-color: #f8fafc !important;
-    }
-
+    #resumeDocument .bg-surface-container-highest,
+    #resumeDocument .bg-primary-container,
+    #resumeDocument .bg-primary-container\/20,
+    #resumeDocument .bg-primary\/10,
     #resumeDocument span {
-      background-color: #f1f5f9 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
     }
 
-    @page {
-      size: A4;
-      margin: 15mm;
+    #resumeDocument a {
+      color: #111111 !important;
+      text-decoration: underline !important;
+    }
+
+    #resumeDocument header {
+      border-bottom: none !important;
+      padding-bottom: 8pt !important;
+    }
+
+    #resumeDocument header .border-b {
+      border-bottom: none !important;
+    }
+
+    .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 10pt !important;
     }
   }
 </style>

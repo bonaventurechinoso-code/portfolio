@@ -7,7 +7,7 @@
   <style>
     @page {
       size: A4;
-      margin: 20mm;
+      margin: 15mm 18mm;
     }
 
     * {
@@ -22,12 +22,12 @@
       background: #FFFFFF !important;
       color: #111111 !important;
       font-family: Arial, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 11pt;
-      line-height: 1.45;
+      font-size: 10.5pt;
+      line-height: 1.4;
     }
 
     body {
-      padding: 20mm;
+      padding: 15mm 18mm;
       max-width: 210mm;
       margin: 0 auto;
     }
@@ -78,30 +78,30 @@
     }
 
     header {
-      margin-bottom: 14pt;
+      margin-bottom: 12pt;
     }
 
     .name {
-      font-size: 22pt;
+      font-size: 20pt;
       font-weight: bold;
       color: #111111;
-      margin: 0 0 4pt 0;
+      margin: 0 0 3pt 0;
       line-height: 1.15;
       letter-spacing: 0.5px;
     }
 
     .title {
-      font-size: 12pt;
+      font-size: 11.5pt;
       font-weight: bold;
       color: #111111;
-      margin: 0 0 5pt 0;
+      margin: 0 0 4pt 0;
     }
 
     .contact-line {
-      font-size: 10pt;
+      font-size: 9.5pt;
       color: #111111;
-      margin: 0 0 3pt 0;
-      line-height: 1.4;
+      margin: 0 0 2pt 0;
+      line-height: 1.35;
       word-wrap: break-word;
     }
 
@@ -111,12 +111,12 @@
     }
 
     .section-title {
-      font-size: 14pt;
+      font-size: 12.5pt;
       font-weight: bold;
       text-transform: uppercase;
       color: #111111;
       border-bottom: 1px solid #111111;
-      margin: 12pt 0 6pt 0;
+      margin: 10pt 0 5pt 0;
       padding-bottom: 2pt;
       letter-spacing: 0.5px;
       break-after: avoid;
@@ -124,27 +124,58 @@
     }
 
     .section-content {
-      margin: 0 0 8pt 0;
-      line-height: 1.45;
-    }
-
-    .work-item, .project-item, .education-item {
       margin: 0 0 6pt 0;
       line-height: 1.4;
+    }
+
+    .skills-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 6pt 0;
+    }
+
+    .skills-list li {
+      margin: 0 0 2.5pt 0;
+      line-height: 1.35;
+    }
+
+    .skills-label {
+      font-weight: bold;
+    }
+
+    .entry {
+      margin: 0 0 8pt 0;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .item-heading {
-      font-size: 11pt;
+    .entry-header {
+      font-size: 10.5pt;
       font-weight: bold;
-      margin: 0 0 2pt 0;
+      margin: 0 0 1pt 0;
     }
 
-    .item-desc {
-      font-size: 10.5pt;
-      margin: 0 0 2pt 0;
-      line-height: 1.4;
+    .entry-meta {
+      font-size: 9.5pt;
+      color: #222222;
+      margin: 0 0 3pt 0;
+    }
+
+    .bullet-list {
+      margin: 2pt 0 4pt 0;
+      padding-left: 15pt;
+    }
+
+    .bullet-list li {
+      margin: 0 0 2.5pt 0;
+      line-height: 1.35;
+      font-size: 10pt;
+    }
+
+    .project-stack {
+      font-size: 9.5pt;
+      margin: 2pt 0 0 0;
+      line-height: 1.35;
     }
   </style>
 </head>
@@ -161,9 +192,9 @@
   <!-- Header -->
   <header>
     <div class="name">BONAVENTURE CHINONSO MABIA</div>
-    <div class="title">Full-Stack Software Engineer</div>
+    <div class="title">Software Engineer | Full-Stack &amp; Backend Developer</div>
     <div class="contact-line">
-      Awka, Anambra State, Nigeria &nbsp;|&nbsp; Phone: +234 810 703 8909 &nbsp;|&nbsp; Email: <a href="mailto:bonaventure.chinoso@gmail.com">bonaventure.chinoso@gmail.com</a>
+      Awka, Anambra State, Nigeria &nbsp;|&nbsp; +234 810 703 8909 &nbsp;|&nbsp; <a href="mailto:bonaventure.chinoso@gmail.com">bonaventure.chinoso@gmail.com</a>
     </div>
     <div class="contact-line">
       <a href="http://linkedin.com/in/bonaventure-mabia-b82183177" target="_blank" rel="noopener noreferrer">http://linkedin.com/in/bonaventure-mabia-b82183177</a> &nbsp;|&nbsp;
@@ -172,58 +203,91 @@
     </div>
   </header>
 
-  <!-- Summary -->
+  <!-- Professional Summary -->
   <section>
-    <div class="section-title">SUMMARY</div>
+    <div class="section-title">PROFESSIONAL SUMMARY</div>
     <div class="section-content">
-      Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. Builder of School ERP &mdash; multi-tenant platform for staff and student lifecycle management.
-    </div>
-  </section>
-
-  <!-- Work Experience -->
-  <section>
-    <div class="section-title">WORK EXPERIENCE</div>
-    <div class="work-item">
-      <div class="item-heading">Founder &amp; Software Engineer &mdash; BonaveeICT | Awka | 2023 &mdash; Present</div>
-    </div>
-    <div class="work-item">
-      <div class="item-heading">IT Assistant &mdash; AIRS | Awka | 2019 &mdash; 2026</div>
+      Software Engineer with experience building and operating full-stack, multi-tenant web applications from design to deployment. Strong in backend development, relational and caching databases, and containerized workflows. Builder of School ERP, a production multi-tenant platform now onboarded across 5 institutions, deployed on Render.
     </div>
   </section>
 
   <!-- Core Skills -->
   <section>
     <div class="section-title">CORE SKILLS</div>
-    <div class="section-content">
-      TypeScript, JavaScript, Python, Java, HTML, CSS, React, Next.js, Django, Flask, Node.js, Express.js, PostgreSQL, SQL, Redis, Docker, Git, Linux, PWA
+    <ul class="skills-list">
+      <li><span class="skills-label">Languages:</span> TypeScript, JavaScript, Python, Java, HTML, CSS, SQL</li>
+      <li><span class="skills-label">Frontend &amp; Web:</span> React, Next.js, PWA, Responsive Web Design</li>
+      <li><span class="skills-label">Backend &amp; Frameworks:</span> Node.js, Express.js, Django, Flask</li>
+      <li><span class="skills-label">Databases &amp; Caching:</span> PostgreSQL, Redis</li>
+      <li><span class="skills-label">DevOps &amp; Tools:</span> Docker, Git, Linux, Render</li>
+    </ul>
+  </section>
+
+  <!-- Experience -->
+  <section>
+    <div class="section-title">EXPERIENCE</div>
+
+    <div class="entry">
+      <div class="entry-header">Founder &amp; Software Engineer &mdash; BonaveeICT | Awka</div>
+      <div class="entry-meta">2023 &ndash; Present</div>
+      <ul class="bullet-list">
+        <li>Design and build School ERP, a multi-tenant platform now onboarded across 5 institutions for staff and student lifecycle management</li>
+        <li>Architect multi-tenant data isolation and role-based access control to keep each institution's data separate and secure</li>
+        <li>Build core modules: admissions, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, staff records, and reports</li>
+        <li>Automate results computation to reduce manual processing and grading errors for schools</li>
+        <li>Build full-stack features across React / Next.js frontend and Django / Flask / Node.js backend with PostgreSQL and Redis</li>
+        <li>Containerize services with Docker and deploy and maintain the live production system on Render at <a href="http://bonaveeict.com.ng" target="_blank" rel="noopener noreferrer">http://bonaveeict.com.ng</a></li>
+        <li>Own product requirements, system design, development, testing, and production support end-to-end</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">IT Assistant &mdash; Anambra State Internal Revenue Service (AIRS) | Awka</div>
+      <div class="entry-meta">2019 &ndash; 2026</div>
+      <ul class="bullet-list">
+        <li>Support internal systems, databases, and records used for revenue operations and taxpayer workflows</li>
+        <li>Troubleshoot hardware, software, network, and account issues for internal users and escalate systemic issues</li>
+        <li>Maintain data accuracy and documentation for internal processes, systems, and user workflows</li>
+        <li>Assist with system setup, user onboarding, and day-to-day IT operations across departments</li>
+      </ul>
     </div>
   </section>
 
   <!-- Projects -->
   <section>
     <div class="section-title">PROJECTS</div>
-    <div class="project-item">
-      <div class="item-heading">School ERP (<a href="http://bonaveeict.com.ng" target="_blank" rel="noopener noreferrer">bonaveeict.com.ng</a>)</div>
-      <div class="item-desc">Multi-tenant platform for staff and student lifecycle management.</div>
+
+    <div class="entry">
+      <div class="entry-header">School ERP &mdash; <a href="http://bonaveeict.com.ng" target="_blank" rel="noopener noreferrer">http://bonaveeict.com.ng</a></div>
+      <div class="entry-meta">Founder &amp; Lead Developer | 2023 &ndash; Present | 5 Institutions Onboarded</div>
+      <ul class="bullet-list">
+        <li>Built a multi-tenant School ERP covering admission, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, and staff records</li>
+        <li>Implemented automated results computation and reporting to replace manual grading workflows</li>
+        <li>Implemented tenant isolation and role-based access for administrators, staff, and students</li>
+        <li>Delivered a production PWA with responsive UI for desktop and mobile use in low-bandwidth environments</li>
+        <li><strong>Stack:</strong> TypeScript, React, Next.js, Django / Flask, PostgreSQL, Redis, Docker, Render</li>
+      </ul>
     </div>
-    <div class="project-item">
-      <div class="item-heading">Portfolio</div>
-      <div class="item-desc">Personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies.</div>
+
+    <div class="entry">
+      <div class="entry-header">Portfolio &mdash; <a href="http://github.com/bonaventurechinoso-code/portfolio" target="_blank" rel="noopener noreferrer">http://github.com/bonaventurechinoso-code/portfolio</a></div>
+      <div class="entry-meta">Personal Project</div>
+      <ul class="bullet-list">
+        <li>Built a personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies</li>
+        <li>Designed a responsive, PWA-ready frontend with clear project documentation and links to live systems and source code</li>
+        <li><strong>Stack:</strong> React, Next.js, TypeScript, HTML, CSS</li>
+      </ul>
     </div>
   </section>
 
   <!-- Education -->
   <section>
     <div class="section-title">EDUCATION</div>
-    <div class="education-item">
-      <div class="item-heading">HND Computer Science &mdash; Federal Polytechnic Oko | Second Class Lower</div>
-    </div>
-    <div class="education-item">
-      <div class="item-heading">ND Computer Science &mdash; Federal Polytechnic Oko</div>
-    </div>
-    <div class="education-item">
-      <div class="item-heading">Diploma Software Engineering &mdash; SEDI, Nwafor Orizu College of Education, Nsugbe</div>
-    </div>
+    <ul class="bullet-list" style="list-style-type: none; padding-left: 0;">
+      <li style="margin-bottom: 3pt;"><strong>Higher National Diploma (HND), Computer Science</strong> &mdash; Federal Polytechnic Oko</li>
+      <li style="margin-bottom: 3pt;"><strong>National Diploma (ND), Computer Science</strong> &mdash; Federal Polytechnic Oko</li>
+      <li style="margin-bottom: 3pt;"><strong>Diploma, Software Engineering</strong> &mdash; SEDI, Nwafor Orizu College of Education, Nsugbe</li>
+    </ul>
   </section>
 
 </body>

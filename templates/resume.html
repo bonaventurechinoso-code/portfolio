@@ -142,9 +142,17 @@
                 </span>
               </div>
             </div>
+            {% if work.highlights %}
+            <ul class="list-disc list-outside pl-4 space-y-1.5 text-xs text-on-surface-variant leading-relaxed">
+              {% for bullet in work.highlights %}
+              <li>{{ bullet }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}
             <p class="text-xs text-on-surface-variant leading-relaxed">
               {{ work.description }}
             </p>
+            {% endif %}
           </div>
           {% endfor %}
         </div>
@@ -213,9 +221,17 @@
                 </span>
               </div>
             </div>
+            {% if project.highlights %}
+            <ul class="list-disc list-outside pl-4 space-y-1.5 text-xs text-on-surface-variant leading-relaxed mb-3">
+              {% for bullet in project.highlights %}
+              <li>{{ bullet }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}
             <p class="text-xs text-on-surface-variant leading-relaxed mb-3">
               {{ project.description }}
             </p>
+            {% endif %}
             <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-outline-variant/40">
               <span class="text-[10px] font-code-block uppercase text-on-surface-variant tracking-wider">Stack
                 Architecture:</span>

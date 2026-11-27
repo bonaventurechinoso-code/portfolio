@@ -1,12 +1,12 @@
 """
 Portfolio Data Source
-Bonaventure Chinonso Mabia - Full-Stack Software Engineer
+Bonaventure Chinonso Mabia - Software Engineer | Full-Stack & Backend Developer
 """
 
 PROFILE = {
     "name": "Bonaventure Chinonso Mabia",
     "name_caps": "BONAVENTURE CHINONSO MABIA",
-    "title": "Full-Stack Software Engineer",
+    "title": "Software Engineer | Full-Stack & Backend Developer",
     "avatar": "images/bonaventure-passport.jpg",
     "location": "Awka, Anambra State, Nigeria",
     "phone": "+234 810 703 8909",
@@ -18,12 +18,14 @@ PROFILE = {
     "availability_status": "AVAILABLE FOR HIGH-IMPACT SOFTWARE ENGINEERING ROLES",
     "availability_badge": "READY FOR HIRE",
     "hero_bio": (
-        "Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. "
-        "Builder of School ERP — multi-tenant platform for staff and student lifecycle management."
+        "Software Engineer with experience building and operating full-stack, multi-tenant web applications from design to deployment. "
+        "Strong in backend development, relational and caching databases, and containerized workflows. "
+        "Builder of School ERP, a production multi-tenant platform now onboarded across 5 institutions, deployed on Render."
     ),
     "summary": (
-        "Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. "
-        "Builder of School ERP — multi-tenant platform for staff and student lifecycle management."
+        "Software Engineer with experience building and operating full-stack, multi-tenant web applications from design to deployment. "
+        "Strong in backend development, relational and caching databases, and containerized workflows. "
+        "Builder of School ERP, a production multi-tenant platform now onboarded across 5 institutions, deployed on Render."
     ),
     "timezone": "WAT / UTC+1 · Flexible Remote Overlap",
     "availability_description": (
@@ -33,101 +35,90 @@ PROFILE = {
     "architecture_highlights": [
         {
             "tag": "ARCHITECTURE",
-            "title": "100% SOLID",
-            "subtitle": "Clean Code & Domain Design",
+            "title": "Multi-Tenant Systems",
+            "subtitle": "Tenant Isolation & RBAC",
             "icon": "verified",
             "status_icon": "check_circle"
         },
         {
             "tag": "CORE STACK",
             "title": "Full-Stack Polyglot",
-            "subtitle": "TypeScript, Python, Java, React",
+            "subtitle": "TypeScript, React, Django, Node",
             "icon": "terminal",
             "status_icon": "integration_instructions"
         },
         {
             "tag": "INFRASTRUCTURE",
             "title": "DevOps & Cloud",
-            "subtitle": "Docker, Linux & Redis Pipelines",
+            "subtitle": "Docker, PostgreSQL, Redis, Render",
             "icon": "deployed_code",
             "status_icon": "published_with_changes"
         }
     ]
 }
 
-WORK_EXPERIENCE = [
+SKILLS_CATEGORIZED = [
     {
-        "id": "bonaveeict",
-        "role": "Founder & Software Engineer",
-        "company": "BonaveeICT",
-        "location": "Awka",
-        "period": "2023 — Present",
-        "title": "Founder & Software Engineer — BonaveeICT | Awka | 2023 — Present",
-        "description": "Founder and software engineer. Lead architecture and development of enterprise web applications and builder of School ERP — multi-tenant platform for staff and student lifecycle management."
+        "category": "Languages",
+        "skills": ["TypeScript", "JavaScript", "Python", "Java", "HTML", "CSS", "SQL"]
     },
     {
-        "id": "airs",
-        "role": "IT Assistant",
-        "company": "AIRS",
-        "location": "Awka",
-        "period": "2019 — 2026",
-        "title": "IT Assistant — AIRS | Awka | 2019 — 2026",
-        "description": "IT support, enterprise systems assistance, database records maintenance, and technical infrastructure operations."
+        "category": "Frontend & Web",
+        "skills": ["React", "Next.js", "PWA", "Responsive Web Design"]
+    },
+    {
+        "category": "Backend & Frameworks",
+        "skills": ["Node.js", "Express.js", "Django", "Flask"]
+    },
+    {
+        "category": "Databases & Caching",
+        "skills": ["PostgreSQL", "Redis"]
+    },
+    {
+        "category": "DevOps & Tools",
+        "skills": ["Docker", "Git", "Linux", "Render"]
     }
 ]
 
 CORE_SKILLS = [
-    "TypeScript",
-    "JavaScript",
-    "Python",
-    "Java",
-    "HTML",
-    "CSS",
-    "React",
-    "Next.js",
-    "Django",
-    "Flask",
-    "Node.js",
-    "Express.js",
-    "PostgreSQL",
-    "SQL",
-    "Redis",
-    "Docker",
-    "Git",
-    "Linux",
-    "PWA"
+    "TypeScript", "JavaScript", "Python", "Java", "HTML", "CSS", "SQL",
+    "React", "Next.js", "PWA", "Responsive Web Design",
+    "Node.js", "Express.js", "Django", "Flask",
+    "PostgreSQL", "Redis",
+    "Docker", "Git", "Linux", "Render"
 ]
 
 SKILLS = [
     {
         "id": "frontend",
-        "category": "Front-End",
-        "subtitle": "Client Architecture & Modern UI",
+        "category": "Frontend & Web",
+        "subtitle": "Client Architecture & Responsive UI",
         "badge": "FRONTEND",
         "icon": "web",
         "skills": [
-            "TypeScript",
-            "JavaScript",
             "React",
             "Next.js",
+            "TypeScript",
+            "JavaScript",
+            "PWA",
+            "Responsive Web Design",
             "HTML",
-            "CSS",
-            "PWA"
+            "CSS"
         ]
     },
     {
         "id": "backend",
-        "category": "Back-End & Databases",
-        "subtitle": "APIs, Frameworks & Data Stores",
+        "category": "Backend & Frameworks",
+        "subtitle": "Services, APIs & Data Stores",
         "badge": "BACKEND",
         "icon": "dns",
         "skills": [
             "Python",
-            "Java",
             "Django",
             "Flask",
             "Node.js",
             "Express.js",
+            "Java",
             "PostgreSQL",
             "SQL",
             "Redis"
@@ -135,14 +126,52 @@ SKILLS = [
     },
     {
         "id": "devops",
-        "category": "DevOps & Systems",
-        "subtitle": "Containers, VCS & OS",
+        "category": "DevOps & Tools",
+        "subtitle": "Containers, Cloud & Operating Systems",
         "badge": "DEVOPS",
         "icon": "settings_suggest",
         "skills": [
             "Docker",
             "Git",
-            "Linux"
+            "Linux",
+            "Render"
+        ]
+    }
+]
+
+WORK_EXPERIENCE = [
+    {
+        "id": "bonaveeict",
+        "role": "Founder & Software Engineer",
+        "company": "BonaveeICT",
+        "location": "Awka",
+        "period": "2023 – Present",
+        "title": "Founder & Software Engineer — BonaveeICT | Awka | 2023 – Present",
+        "description": "Founder and software engineer directing end-to-end product architecture and operations for multi-tenant educational platforms.",
+        "highlights": [
+            "Design and build School ERP, a multi-tenant platform now onboarded across 5 institutions for staff and student lifecycle management",
+            "Architect multi-tenant data isolation and role-based access control to keep each institution's data separate and secure",
+            "Build core modules: admissions, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, staff records, and reports",
+            "Automate results computation to reduce manual processing and grading errors for schools",
+            "Build full-stack features across React / Next.js frontend and Django / Flask / Node.js backend with PostgreSQL and Redis",
+            "Containerize services with Docker and deploy and maintain the live production system on Render at http://bonaveeict.com.ng",
+            "Own product requirements, system design, development, testing, and production support end-to-end"
+        ]
+    },
+    {
+        "id": "airs",
+        "role": "IT Assistant",
+        "company": "Anambra State Internal Revenue Service (AIRS)",
+        "company_short": "AIRS",
+        "location": "Awka",
+        "period": "2019 – 2026",
+        "title": "IT Assistant — Anambra State Internal Revenue Service (AIRS) | Awka | 2019 – 2026",
+        "description": "IT support, database administration assistance, and technical infrastructure operations for taxpayer and revenue workflows.",
+        "highlights": [
+            "Support internal systems, databases, and records used for revenue operations and taxpayer workflows",
+            "Troubleshoot hardware, software, network, and account issues for internal users and escalate systemic issues",
+            "Maintain data accuracy and documentation for internal processes, systems, and user workflows",
+            "Assist with system setup, user onboarding, and day-to-day IT operations across departments"
         ]
     }
 ]
@@ -150,34 +179,51 @@ SKILLS = [
 PROJECTS = [
     {
         "id": "school-erp",
-        "badge": "Multi-Tenant Platform",
-        "title": "School ERP (bonaveeict.com.ng)",
+        "badge": "5 Institutions Onboarded",
+        "title": "School ERP",
+        "subtitle": "Founder & Lead Developer | 2023 – Present | 5 Institutions Onboarded",
+        "url": "http://bonaveeict.com.ng",
         "description": (
-            "Multi-tenant platform for staff and student lifecycle management. "
-            "Handles student admission and enrollment, course registry, grading and GPA, "
-            "and staff records across multiple institutions."
+            "Built a multi-tenant School ERP covering admission, enrollment, courses, attendance, grading, "
+            "billing / payments via bank transfer, notifications, and staff records now onboarded across 5 institutions."
         ),
+        "highlights": [
+            "Built a multi-tenant School ERP covering admission, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, and staff records",
+            "Implemented automated results computation and reporting to replace manual grading workflows",
+            "Implemented tenant isolation and role-based access for administrators, staff, and students",
+            "Delivered a production PWA with responsive UI for desktop and mobile use in low-bandwidth environments",
+            "Stack: TypeScript, React, Next.js, Django / Flask, PostgreSQL, Redis, Docker, Render"
+        ],
         "image": "images/project-portal.jpg",
+        "stack": "TypeScript, React, Next.js, Django / Flask, PostgreSQL, Redis, Docker, Render",
         "specs": [
-            {"label": "Architecture", "value": "Multi-tenant, Multi-tier"},
-            {"label": "Back-End", "value": "Java, Python, SQL"},
-            {"label": "Front-End", "value": "React, PWA, HTML/CSS"}
+            {"label": "Stack", "value": "TypeScript, React, Next.js, Django/Flask"},
+            {"label": "Data & Ops", "value": "PostgreSQL, Redis, Docker, Render"},
+            {"label": "Status", "value": "5 Institutions Onboarded in Production"}
         ],
         "demo_url": "http://bonaveeict.com.ng",
-        "demo_label": "LIVE DEMO"
+        "demo_label": "LIVE SYSTEM"
     },
     {
         "id": "bcm-portfolio",
-        "badge": "Portfolio & Systems",
+        "badge": "Personal Project",
         "title": "Portfolio",
+        "subtitle": "Personal Project",
+        "url": "http://github.com/bonaventurechinoso-code/portfolio",
         "description": (
-            "Personal portfolio website engineered with Python/Flask backend, React 18 interactive components, "
-            "asynchronous AJAX data pipelines, and Redis caching."
+            "Built a personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies."
         ),
+        "highlights": [
+            "Built a personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies",
+            "Designed a responsive, PWA-ready frontend with clear project documentation and links to live systems and source code",
+            "Stack: React, Next.js, TypeScript, HTML, CSS"
+        ],
         "image": "images/project-erp.jpg",
+        "stack": "React, Next.js, TypeScript, HTML, CSS",
         "specs": [
-            {"label": "Back-End", "value": "Python, Flask, Redis"},
-            {"label": "Front-End", "value": "React 18, AJAX, HTML, CSS"}
+            {"label": "Front-End", "value": "React, Next.js, TypeScript, HTML, CSS"},
+            {"label": "Engine", "value": "Python/Flask, Redis, AJAX"},
+            {"label": "Source", "value": "github.com/bonaventurechinoso-code/portfolio"}
         ],
         "demo_url": "/",
         "demo_label": "LIVE DEMO",
@@ -190,14 +236,13 @@ EDUCATION = [
         "id": "hnd",
         "badge": "HIGHER NATIONAL DIPLOMA",
         "badge_style": "border-primary/40 text-primary bg-primary/10",
-        "status": "Second Class Lower",
-        "title": "HND Computer Science",
+        "status": "Computer Science",
+        "title": "Higher National Diploma (HND), Computer Science",
         "institution": "Federal Polytechnic Oko",
-        "grade": "Second Class Lower",
-        "line": "HND Computer Science — Federal Polytechnic Oko | Second Class Lower",
+        "line": "Higher National Diploma (HND), Computer Science — Federal Polytechnic Oko",
         "description": (
             "Advanced coursework in software engineering, database management systems, "
-            "systems analysis, algorithms, and networking."
+            "systems analysis, algorithms, and distributed computing."
         ),
         "tags": ["Systems Analysis", "Database Systems", "Algorithms", "Software Engineering"]
     },
@@ -205,13 +250,13 @@ EDUCATION = [
         "id": "nd",
         "badge": "NATIONAL DIPLOMA",
         "badge_style": "border-secondary/40 text-secondary bg-secondary/10",
-        "status": "Completed",
-        "title": "ND Computer Science",
+        "status": "Computer Science",
+        "title": "National Diploma (ND), Computer Science",
         "institution": "Federal Polytechnic Oko",
-        "line": "ND Computer Science — Federal Polytechnic Oko",
+        "line": "National Diploma (ND), Computer Science — Federal Polytechnic Oko",
         "description": (
             "Comprehensive foundation in computer programming, computational logic, "
-            "data structures, and computer systems."
+            "data structures, and computer architecture."
         ),
         "tags": ["Programming", "Data Structures", "Computer Logic", "Operating Systems"]
     },
@@ -219,12 +264,12 @@ EDUCATION = [
         "id": "diploma",
         "badge": "PROFESSIONAL DIPLOMA",
         "badge_style": "border-tertiary/40 text-tertiary bg-tertiary/10",
-        "status": "Completed",
-        "title": "Diploma Software Engineering",
+        "status": "Software Engineering",
+        "title": "Diploma, Software Engineering",
         "institution": "SEDI, Nwafor Orizu College of Education, Nsugbe",
-        "line": "Diploma Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe",
+        "line": "Diploma, Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe",
         "description": (
-            "Hands-on professional immersion in full-stack software development, modern application architecture, "
+            "Intensive hands-on professional immersion in full-stack software development, modern application architecture, "
             "and production coding standards."
         ),
         "tags": ["Software Engineering", "Full-Stack Development", "Application Design"]

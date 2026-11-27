@@ -4,7 +4,7 @@ import sys
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, Response, send_file
 from config import Config
-from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS, WORK_EXPERIENCE, CORE_SKILLS
+from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS, WORK_EXPERIENCE, CORE_SKILLS, SKILLS_CATEGORIZED
 import cache
 
 sys.dont_write_bytecode = True
@@ -307,6 +307,7 @@ def create_app(config_class=Config):
             profile=PROFILE,
             skills=SKILLS,
             core_skills=CORE_SKILLS,
+            skills_categorized=SKILLS_CATEGORIZED,
             work_experience=WORK_EXPERIENCE,
             projects=PROJECTS,
             education=EDUCATION,
@@ -325,6 +326,7 @@ def create_app(config_class=Config):
                 profile=PROFILE,
                 skills=SKILLS,
                 core_skills=CORE_SKILLS,
+                skills_categorized=SKILLS_CATEGORIZED,
                 work_experience=WORK_EXPERIENCE,
                 projects=PROJECTS,
                 education=EDUCATION,
@@ -342,6 +344,7 @@ def create_app(config_class=Config):
             profile=PROFILE,
             skills=SKILLS,
             core_skills=CORE_SKILLS,
+            skills_categorized=SKILLS_CATEGORIZED,
             work_experience=WORK_EXPERIENCE,
             projects=PROJECTS,
             education=EDUCATION,
@@ -367,26 +370,51 @@ def create_app(config_class=Config):
         resume_text = (
             f"=======================================================\n"
             f"BONAVENTURE CHINONSO MABIA\n"
-            f"Full-Stack Software Engineer\n"
-            f"Awka, Anambra State, Nigeria | Phone: +234 810 703 8909 | Email: bonaventure.chinoso@gmail.com\n"
+            f"Software Engineer | Full-Stack & Backend Developer\n"
+            f"Awka, Anambra State, Nigeria | +234 810 703 8909 | bonaventure.chinoso@gmail.com\n"
             f"LinkedIn: http://linkedin.com/in/bonaventure-mabia-b82183177 | GitHub: http://github.com/bonaventurechinoso-code | Website: http://bonaveeict.com.ng\n"
             f"=======================================================\n\n"
-            f"SUMMARY:\n"
-            f"Software Engineer based in Awka. IT Assistant at AIRS since 2019 and Founder of BonaveeICT. Builder of School ERP — multi-tenant platform for staff and student lifecycle management.\n\n"
-            f"WORK EXPERIENCE:\n"
-            f"- Founder & Software Engineer — BonaveeICT | Awka | 2023 — Present\n"
-            f"- IT Assistant — AIRS | Awka | 2019 — 2026\n\n"
+            f"PROFESSIONAL SUMMARY:\n"
+            f"Software Engineer with experience building and operating full-stack, multi-tenant web applications from design to deployment. "
+            f"Strong in backend development, relational and caching databases, and containerized workflows. "
+            f"Builder of School ERP, a production multi-tenant platform now onboarded across 5 institutions, deployed on Render.\n\n"
             f"CORE SKILLS:\n"
-            f"TypeScript, JavaScript, Python, Java, HTML, CSS, React, Next.js, Django, Flask, Node.js, Express.js, PostgreSQL, SQL, Redis, Docker, Git, Linux, PWA\n\n"
-            f"PROJECTS:\n"
-            f"- School ERP (bonaveeict.com.ng)\n"
-            f"  Multi-tenant platform for staff and student lifecycle management.\n"
-            f"- Portfolio\n"
-            f"  Personal portfolio website.\n\n"
+            f"- Languages: TypeScript, JavaScript, Python, Java, HTML, CSS, SQL\n"
+            f"- Frontend & Web: React, Next.js, PWA, Responsive Web Design\n"
+            f"- Backend & Frameworks: Node.js, Express.js, Django, Flask\n"
+            f"- Databases & Caching: PostgreSQL, Redis\n"
+            f"- DevOps & Tools: Docker, Git, Linux, Render\n\n"
+            f"EXPERIENCE:\n\n"
+            f"Founder & Software Engineer — BonaveeICT | Awka (2023 – Present)\n"
+            f"- Design and build School ERP, a multi-tenant platform now onboarded across 5 institutions for staff and student lifecycle management\n"
+            f"- Architect multi-tenant data isolation and role-based access control to keep each institution's data separate and secure\n"
+            f"- Build core modules: admissions, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, staff records, and reports\n"
+            f"- Automate results computation to reduce manual processing and grading errors for schools\n"
+            f"- Build full-stack features across React / Next.js frontend and Django / Flask / Node.js backend with PostgreSQL and Redis\n"
+            f"- Containerize services with Docker and deploy and maintain the live production system on Render at http://bonaveeict.com.ng\n"
+            f"- Own product requirements, system design, development, testing, and production support end-to-end\n\n"
+            f"IT Assistant — Anambra State Internal Revenue Service (AIRS) | Awka (2019 – 2026)\n"
+            f"- Support internal systems, databases, and records used for revenue operations and taxpayer workflows\n"
+            f"- Troubleshoot hardware, software, network, and account issues for internal users and escalate systemic issues\n"
+            f"- Maintain data accuracy and documentation for internal processes, systems, and user workflows\n"
+            f"- Assist with system setup, user onboarding, and day-to-day IT operations across departments\n\n"
+            f"PROJECTS:\n\n"
+            f"School ERP — http://bonaveeict.com.ng\n"
+            f"Founder & Lead Developer | 2023 – Present | 5 Institutions Onboarded\n"
+            f"- Built a multi-tenant School ERP covering admission, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, and staff records\n"
+            f"- Implemented automated results computation and reporting to replace manual grading workflows\n"
+            f"- Implemented tenant isolation and role-based access for administrators, staff, and students\n"
+            f"- Delivered a production PWA with responsive UI for desktop and mobile use in low-bandwidth environments\n"
+            f"- Stack: TypeScript, React, Next.js, Django / Flask, PostgreSQL, Redis, Docker, Render\n\n"
+            f"Portfolio — http://github.com/bonaventurechinoso-code/portfolio\n"
+            f"Personal Project\n"
+            f"- Built a personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies\n"
+            f"- Designed a responsive, PWA-ready frontend with clear project documentation and links to live systems and source code\n"
+            f"- Stack: React, Next.js, TypeScript, HTML, CSS\n\n"
             f"EDUCATION:\n"
-            f"- HND Computer Science — Federal Polytechnic Oko | Second Class Lower\n"
-            f"- ND Computer Science — Federal Polytechnic Oko\n"
-            f"- Diploma Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe\n"
+            f"- Higher National Diploma (HND), Computer Science — Federal Polytechnic Oko\n"
+            f"- National Diploma (ND), Computer Science — Federal Polytechnic Oko\n"
+            f"- Diploma, Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe\n"
         )
         return Response(
             resume_text,

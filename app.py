@@ -56,12 +56,22 @@ def create_app(config_class=Config):
         return app.send_static_file("images/bonaventure-passport.jpg")
 
     # -------------------------------------------------------------------------
-    # Route: GET /projects
+    # Route: GET /projects, /work, /about
     # -------------------------------------------------------------------------
     @app.route("/projects", methods=["GET"])
     def projects():
         """Route /projects to featured projects section on homepage."""
         return redirect(url_for("index") + "#projects")
+
+    @app.route("/work", methods=["GET"])
+    def work():
+        """Route /work to featured projects section on homepage."""
+        return redirect(url_for("index") + "#projects")
+
+    @app.route("/about", methods=["GET"])
+    def about():
+        """Route /about to homepage profile section."""
+        return redirect(url_for("index") + "#about")
 
     # -------------------------------------------------------------------------
     # AJAX Route: GET /api/stats (Redis Telemetry & Page Views)

@@ -1,6 +1,5 @@
 import os
 import sys
-from flask import request, redirect
 from jinja2 import FileSystemLoader
 
 # Add project root directory to sys.path
@@ -84,7 +83,4 @@ app.wsgi_app = VercelPathFixMiddleware(app.wsgi_app)
 @app.route("/api/index/", methods=["GET", "POST"])
 def vercel_index_endpoint():
     """Explicit Flask route handler for /api/index to guarantee no 404."""
-    matched = request.headers.get("x-matched-path")
-    if matched and matched not in ("/api/index", "/api/index/", "/"):
-        return redirect(matched)
     return app.view_functions["index"]()

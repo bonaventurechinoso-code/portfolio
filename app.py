@@ -74,6 +74,42 @@ def create_app(config_class=Config):
         return redirect(url_for("index") + "#about")
 
     # -------------------------------------------------------------------------
+    # Route: Vercel Serverless Rewrite Handlers (/api/index and /api/index/<path>)
+    # -------------------------------------------------------------------------
+    @app.route("/api/index", methods=["GET", "POST"])
+    @app.route("/api/index/", methods=["GET", "POST"])
+    def api_index_handler():
+        """Handle Vercel rewrite destination /api/index seamlessly."""
+        matched = (
+            request.headers.get("x-matched-path")
+            or request.headers.get("x-forwarded-uri")
+            or request.headers.get("x-original-url")
+        )
+        if matched and matched not in ("/api/index", "/api/index/", "/"):
+            clean_path = matched.split("?")[0]
+            try:
+                adapter = app.url_map.bind("")
+                endpoint, args = adapter.match(clean_path, method=request.method)
+                if endpoint in app.view_functions and endpoint not in ("api_index_handler", "api_index_subpath_handler"):
+                    return app.view_functions[endpoint](**args)
+            except Exception:
+                pass
+        return index()
+
+    @app.route("/api/index/<path:subpath>", methods=["GET", "POST"])
+    def api_index_subpath_handler(subpath):
+        """Handle Vercel rewrite with subpath forwarding."""
+        target = f"/{subpath}"
+        try:
+            adapter = app.url_map.bind("")
+            endpoint, args = adapter.match(target, method=request.method)
+            if endpoint in app.view_functions and endpoint not in ("api_index_handler", "api_index_subpath_handler"):
+                return app.view_functions[endpoint](**args)
+        except Exception:
+            pass
+        return index()
+
+    # -------------------------------------------------------------------------
     # AJAX Route: GET /api/stats (Redis Telemetry & Page Views)
     # -------------------------------------------------------------------------
     @app.route("/api/stats", methods=["GET"])
@@ -438,6 +474,9 @@ def create_app(config_class=Config):
     @app.errorhandler(404)
     def page_not_found(e):
         """Custom 404 error page matching dark theme."""
+        # Fallback to index if /api/index prefix triggered an unexpected 404
+        if request.path.startswith("/api/index"):
+            return index()
         return render_template("404.html", profile=PROFILE), 404
 
     return app

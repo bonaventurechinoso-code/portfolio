@@ -74,13 +74,5 @@ class VercelPathFixMiddleware:
         return self.wsgi_app(environ, start_response)
 
 
-# Apply WSGI path fix middleware
+# Apply WSGI path fix middleware for Vercel Serverless Function execution
 app.wsgi_app = VercelPathFixMiddleware(app.wsgi_app)
-
-
-# Fallback endpoint route for /api/index in case middleware is bypassed
-@app.route("/api/index", methods=["GET", "POST"])
-@app.route("/api/index/", methods=["GET", "POST"])
-def vercel_index_endpoint():
-    """Explicit Flask route handler for /api/index to guarantee no 404."""
-    return app.view_functions["index"]()

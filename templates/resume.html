@@ -7,33 +7,33 @@
   <!-- ACTION TOOLBAR (Hidden in Print) -->
   <!-- ========================================================= -->
   <div id="resumeToolbar"
-    class="no-print mb-8 p-4 rounded-xl bg-surface-container border border-outline-variant/80 shadow-lg flex flex-wrap items-center justify-between gap-4">
+    class="no-print mb-6 sm:mb-8 p-3.5 sm:p-4 rounded-xl bg-surface-container border border-outline-variant/80 shadow-lg flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
     <!-- Left: Navigation & Status -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center justify-between sm:justify-start gap-3">
       <a href="{{ url_for('index') }}"
-        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950">
+        class="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
         <span>Back to Portfolio</span>
       </a>
-      <div class="hidden sm:flex items-center gap-2 text-xs font-code-block text-on-surface-variant">
+      <div class="flex items-center gap-2 text-xs font-code-block text-on-surface-variant">
         <span class="size-2 rounded-full bg-[#0bda57] animate-pulse"></span>
-        <span>Preview Mode · Verified Architecture</span>
+        <span class="text-[11px] sm:text-xs">Verified Architecture</span>
       </div>
     </div>
 
     <!-- Right: Actions (Share, Direct PDF, Download, Print) -->
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
       <!-- Share Link Button -->
       <button id="shareResumeBtn" type="button"
-        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950"
+        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 cursor-pointer"
         title="Copy shareable link">
         <span class="material-symbols-outlined text-sm">share</span>
-        <span>Share Link</span>
+        <span>Share</span>
       </button>
 
       <!-- View Direct PDF in Browser -->
       <a href="{{ url_for('view_resume_pdf') }}" target="_blank"
-        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950"
+        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500"
         title="Open PDF directly in browser">
         <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
         <span>Open PDF</span>
@@ -41,7 +41,7 @@
 
       <!-- Print Button -->
       <button onclick="window.print()" type="button"
-        class="hidden md:inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950"
+        class="hidden md:inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 cursor-pointer"
         title="Print or save as PDF">
         <span class="material-symbols-outlined text-sm">print</span>
         <span>Print</span>
@@ -49,7 +49,7 @@
 
       <!-- Download PDF Button (Primary CTA) -->
       <a href="{{ url_for('download_resume') }}" download="Bonaventure_Chinonso_Mabia_Resume.pdf"
-        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950">
+        class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-xs tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400">
         <span class="material-symbols-outlined text-base">download</span>
         <span>Download PDF</span>
       </a>
@@ -166,7 +166,7 @@
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {% for tier in skills %}
           <div
             class="p-4 rounded-xl bg-surface-container/70 border border-outline-variant/60 flex flex-col justify-between">
@@ -255,7 +255,7 @@
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {% for edu in education %}
           <div
             class="p-4 rounded-xl bg-surface-container/60 border border-outline-variant/60 flex flex-col justify-between">

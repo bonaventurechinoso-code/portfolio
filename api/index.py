@@ -28,16 +28,13 @@ class VercelPathFixMiddleware:
     """
     WSGI Middleware for Vercel Serverless Function deployment.
 
-    When Vercel rewrites routes to /api/index, the WSGI PATH_INFO is passed as
-    '/api/index', which normally causes Flask to return a 404 because no route
-    matches '/api/index'.
-
-    This middleware:
-    1. Extracts the true requested URL path from Vercel's rewrite headers
-       (HTTP_X_MATCHED_PATH, HTTP_X_FORWARDED_URI, HTTP_X_ORIGINAL_URL).
-    2. Rewrites PATH_INFO to the actual user-requested path (e.g. /, /work, /resume).
-    3. Strips '/api/index' prefix when subpaths are forwarded.
-    4. Separates query parameters into QUERY_STRING if present.
+    When Vercel rewrites routes to /api/index?__vercel_route=/<path>, the WSGI
+    PATH_INFO is passed as '/api/index'. This middleware:
+    1. Extracts the true requested path from __vercel_route query param or
+       Vercel's rewrite headers (HTTP_X_MATCHED_PATH, HTTP_X_FORWARDED_URI, etc.).
+    2. Rewrites PATH_INFO to the actual user-requested path (e.g. /, /resume, /api/contact).
+    3. Cleans __vercel_route from QUERY_STRING so it doesn't pollute application args.
+    4. Strips '/api/index' prefix when subpaths are forwarded.
     """
 
     def __init__(self, wsgi_app):
@@ -45,28 +42,61 @@ class VercelPathFixMiddleware:
 
     def __call__(self, environ, start_response):
         path_info = environ.get("PATH_INFO", "")
-        matched_path = (
-            environ.get("HTTP_X_MATCHED_PATH")
-            or environ.get("HTTP_X_FORWARDED_URI")
-            or environ.get("HTTP_X_ORIGINAL_URL")
-        )
+        qs = environ.get("QUERY_STRING", "")
 
-        # Case 1: Vercel rewrote request to /api/index or /api/index/
+        target_route = None
+
+        # 1. Extract target route from __vercel_route in query string
+        if "__vercel_route=" in qs:
+            from urllib.parse import parse_qs, unquote
+            parsed = parse_qs(qs, keep_blank_values=True)
+            if "__vercel_route" in parsed and parsed["__vercel_route"]:
+                raw_target = unquote(parsed["__vercel_route"][0])
+                target_route = raw_target
+                # Clean __vercel_route from QUERY_STRING
+                remaining_params = [
+                    param for param in qs.split("&")
+                    if param and not param.startswith("__vercel_route=")
+                ]
+                environ["QUERY_STRING"] = "&".join(remaining_params)
+
+        # 2. Fall back to Vercel headers if __vercel_route was not present
+        if not target_route or target_route in ("/api/index", "/api/index/"):
+            for header_key in (
+                "HTTP_X_MATCHED_PATH",
+                "HTTP_X_FORWARDED_URI",
+                "HTTP_X_ORIGINAL_URL",
+                "HTTP_X_NOW_ROUTE_MATCHES",
+                "HTTP_X_VERCEL_MATCHED_PATH",
+            ):
+                val = environ.get(header_key)
+                if val and val not in ("/api/index", "/api/index/"):
+                    target_route = val
+                    break
+
+        # 3. Apply target route if path_info is /api/index
         if path_info in ("/api/index", "/api/index/"):
-            if matched_path and matched_path not in ("/api/index", "/api/index/"):
-                raw_path = matched_path
+            if target_route and target_route not in ("/api/index", "/api/index/"):
+                raw_path = target_route
             else:
                 raw_path = "/"
 
+            if not raw_path.startswith("/"):
+                raw_path = "/" + raw_path
+
+            # Clean duplicate slashes
+            while raw_path.startswith("//"):
+                raw_path = raw_path[1:]
+
             if "?" in raw_path:
-                p, qs = raw_path.split("?", 1)
+                p, extra_qs = raw_path.split("?", 1)
                 environ["PATH_INFO"] = p
-                if not environ.get("QUERY_STRING"):
-                    environ["QUERY_STRING"] = qs
+                cur_qs = environ.get("QUERY_STRING", "")
+                environ["QUERY_STRING"] = f"{cur_qs}&{extra_qs}" if cur_qs else extra_qs
             else:
                 environ["PATH_INFO"] = raw_path
 
-        # Case 2: Subpaths forwarded as /api/index/<path>
+        # 4. Handle subpaths forwarded as /api/index/<path>
         elif path_info.startswith("/api/index/"):
             rest = path_info[len("/api/index"):]
             environ["PATH_INFO"] = rest if rest.startswith("/") else f"/{rest}"

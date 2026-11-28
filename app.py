@@ -83,13 +83,20 @@ def create_app(config_class=Config):
     @app.route("/api/index/", methods=["GET", "POST"])
     def api_index_handler():
         """Handle Vercel rewrite destination /api/index seamlessly."""
-        matched = (
-            request.headers.get("x-matched-path")
+        target_route = (
+            request.args.get("__vercel_route")
+            or request.headers.get("x-matched-path")
             or request.headers.get("x-forwarded-uri")
             or request.headers.get("x-original-url")
+            or request.headers.get("x-vercel-matched-path")
         )
-        if matched and matched not in ("/api/index", "/api/index/", "/"):
-            clean_path = matched.split("?")[0]
+        if target_route and target_route not in ("/api/index", "/api/index/", "/"):
+            clean_path = target_route.split("?")[0]
+            if not clean_path.startswith("/"):
+                clean_path = "/" + clean_path
+            while clean_path.startswith("//"):
+                clean_path = clean_path[1:]
+
             if clean_path.startswith("/static/"):
                 rel_path = clean_path[len("/static/"):]
                 return send_from_directory(app.static_folder, rel_path)

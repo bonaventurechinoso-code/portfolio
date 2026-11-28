@@ -429,6 +429,24 @@
       if (status.type) setStatus({ type: null, message: '' });
     };
 
+    const [copiedEmail, setCopiedEmail] = useState(false);
+
+    const handleCopyEmail = () => {
+      const email = 'bonaventure.chinoso@gmail.com';
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(email).then(() => {
+          setCopiedEmail(true);
+          setTimeout(() => setCopiedEmail(false), 2500);
+        }).catch(() => {
+          setCopiedEmail(true);
+          setTimeout(() => setCopiedEmail(false), 2500);
+        });
+      } else {
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2500);
+      }
+    };
+
     const handleSubmit = async e => {
       e.preventDefault();
 
@@ -447,7 +465,7 @@
       setStatus({ type: null, message: '' });
 
       try {
-        const response = await fetch('/api/contact', {
+        let response = await fetch('/api/contact', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -456,9 +474,30 @@
           body: JSON.stringify(formData)
         });
 
-        const data = await response.json();
+        // Fallback to /contact if /api/contact is unavailable
+        if (!response.ok && response.status === 404) {
+          response = await fetch('/contact', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(formData)
+          });
+        }
 
-        if (response.ok && data.success) {
+        const contentType = response.headers.get('content-type') || '';
+        let data = null;
+        if (contentType.includes('application/json')) {
+          data = await response.json();
+        } else {
+          const text = await response.text();
+          if (response.ok && (text.includes('Message Sent') || text.includes('success'))) {
+            data = { success: true, message: 'Message delivered successfully!' };
+          }
+        }
+
+        if (data && data.success) {
           setStatus({
             type: 'success',
             message: data.message || 'Message Sent Successfully! Cached in Redis & logged to server.'
@@ -467,14 +506,14 @@
         } else {
           setStatus({
             type: 'error',
-            message: data.error || 'Failed to deliver message. Please try again.'
+            message: (data && data.error) ? data.error : 'Failed to deliver message. You can also email directly at bonaventure.chinoso@gmail.com'
           });
         }
       } catch (err) {
         console.error('[AJAX Contact Error]:', err);
         setStatus({
           type: 'error',
-          message: 'Network transmission error. Please check your connection or email directly.'
+          message: 'Transmission error. Please email directly at bonaventure.chinoso@gmail.com'
         });
       } finally {
         setIsSubmitting(false);
@@ -617,6 +656,28 @@
             className: `material-symbols-outlined text-base ${isSubmitting ? 'animate-spin' : ''}`
           }, isSubmitting ? 'progress_activity' : 'send'),
           h('span', null, isSubmitting ? 'Transmitting via AJAX...' : 'Send Message')
+        ]),
+
+        // Direct Email Fallback & 1-Click Copy (Mobile & Desktop Responsive)
+        h('div', {
+          className: 'pt-3 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-3 text-xs font-code-block text-on-surface-variant'
+        }, [
+          h('div', { className: 'flex items-center gap-2 min-w-0' }, [
+            h('span', { className: 'material-symbols-outlined text-primary text-sm shrink-0' }, 'mail'),
+            h('span', { className: 'shrink-0' }, 'Direct:'),
+            h('a', {
+              href: 'mailto:bonaventure.chinoso@gmail.com',
+              className: 'text-primary hover:underline font-semibold break-all truncate'
+            }, 'bonaventure.chinoso@gmail.com')
+          ]),
+          h('button', {
+            type: 'button',
+            onClick: handleCopyEmail,
+            className: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container hover:bg-slate-700 text-slate-200 border border-outline-variant text-[11px] transition-colors cursor-pointer shrink-0'
+          }, [
+            h('span', { className: 'material-symbols-outlined text-[13px]' }, copiedEmail ? 'check' : 'content_copy'),
+            h('span', null, copiedEmail ? 'Copied!' : 'Copy Email')
+          ])
         ])
       ])
     ]);

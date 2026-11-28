@@ -2,7 +2,7 @@
 import os
 import sys
 from datetime import datetime
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, Response, send_file
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, Response, send_file, send_from_directory
 from config import Config
 from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS, WORK_EXPERIENCE, CORE_SKILLS, SKILLS_CATEGORIZED
 import cache
@@ -12,7 +12,10 @@ sys.dont_write_bytecode = True
 
 def create_app(config_class=Config):
     """Application factory for the Flask Portfolio Engine."""
-    app = Flask(__name__, static_folder="static", template_folder="templates")
+    base_dir = os.path.abspath(os.path.dirname(__file__))
+    static_dir = os.path.join(base_dir, "static")
+    templates_dir = os.path.join(base_dir, "templates")
+    app = Flask(__name__, static_folder=static_dir, template_folder=templates_dir)
     app.config.from_object(config_class)
 
     # -------------------------------------------------------------------------
@@ -87,6 +90,9 @@ def create_app(config_class=Config):
         )
         if matched and matched not in ("/api/index", "/api/index/", "/"):
             clean_path = matched.split("?")[0]
+            if clean_path.startswith("/static/"):
+                rel_path = clean_path[len("/static/"):]
+                return send_from_directory(app.static_folder, rel_path)
             try:
                 adapter = app.url_map.bind("")
                 endpoint, args = adapter.match(clean_path, method=request.method)
@@ -99,6 +105,9 @@ def create_app(config_class=Config):
     @app.route("/api/index/<path:subpath>", methods=["GET", "POST"])
     def api_index_subpath_handler(subpath):
         """Handle Vercel rewrite with subpath forwarding."""
+        if subpath.startswith("static/"):
+            rel_path = subpath[len("static/"):]
+            return send_from_directory(app.static_folder, rel_path)
         target = f"/{subpath}"
         try:
             adapter = app.url_map.bind("")

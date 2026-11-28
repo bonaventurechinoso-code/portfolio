@@ -262,8 +262,8 @@
       return projects.filter(p => {
         const matchesCategory =
           selectedFilter === 'ALL' ||
-          (selectedFilter === 'JAVA' && (p.title.includes('ERP') || JSON.stringify(p.specs).includes('Java'))) ||
-          (selectedFilter === 'PYTHON' && (p.title.includes('Portfolio') || JSON.stringify(p.specs).includes('Python')));
+          (selectedFilter === 'ERP' && (p.title.includes('ERP') || JSON.stringify(p.specs).includes('ERP') || JSON.stringify(p.specs).includes('Django'))) ||
+          (selectedFilter === 'WEB' && (p.title.includes('Portfolio') || JSON.stringify(p.specs).includes('Python') || JSON.stringify(p.specs).includes('React')));
 
         const q = searchQuery.toLowerCase().trim();
         const matchesSearch =
@@ -291,7 +291,7 @@
             type: 'text',
             value: searchQuery,
             onChange: e => setSearchQuery(e.target.value),
-            placeholder: 'Search architecture, stack (e.g. Java, Python, ERP)...',
+            placeholder: 'Search architecture, stack (e.g. ERP, Next.js, Python)...',
             className: 'w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-10 pr-9 py-2 text-xs font-code-block text-white placeholder-outline transition-all outline-none'
           }),
           searchQuery && h('button', {
@@ -309,15 +309,15 @@
             className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'ALL' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
           }, `All Systems (${projects.length})`),
           h('button', {
-            key: 'filter-java',
-            onClick: () => setSelectedFilter('JAVA'),
-            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'JAVA' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
-          }, 'Java Enterprise'),
+            key: 'filter-erp',
+            onClick: () => setSelectedFilter('ERP'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'ERP' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, 'Multi-Tenant ERP'),
           h('button', {
-            key: 'filter-python',
-            onClick: () => setSelectedFilter('PYTHON'),
-            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'PYTHON' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
-          }, 'Python / Flask')
+            key: 'filter-web',
+            onClick: () => setSelectedFilter('WEB'),
+            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'WEB' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
+          }, 'Full-Stack / React')
         ])
       ]),
 
@@ -347,7 +347,12 @@
                 h('img', {
                   src: `/static/${project.image}`,
                   alt: project.title,
-                  className: 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
+                  className: 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500',
+                  loading: 'lazy',
+                  onError: e => {
+                    e.target.onerror = null;
+                    e.target.src = '/static/images/project-portal.jpg';
+                  }
                 }),
                 h('div', { className: 'absolute top-3 left-3' }, [
                   h('span', {
@@ -645,13 +650,17 @@
     // 3. Mount Interactive Project Explorer
     const projectsContainer = document.getElementById('react-projects-root');
     if (projectsContainer && !projectsContainer.hasAttribute('data-react-mounted')) {
-      projectsContainer.setAttribute('data-react-mounted', 'true');
-      const initialProjects = window.INITIAL_PROJECTS || [];
-      const root = window.ReactDOM.createRoot(projectsContainer);
-      root.render(h(ProjectExplorer, { initialProjects }));
-      // Hide static fallback if present
-      const fallback = document.getElementById('projects-fallback');
-      if (fallback) fallback.style.display = 'none';
+      const initialProjects = (window.INITIAL_PROJECTS && window.INITIAL_PROJECTS.length > 0)
+        ? window.INITIAL_PROJECTS
+        : [];
+      if (initialProjects.length > 0) {
+        projectsContainer.setAttribute('data-react-mounted', 'true');
+        const root = window.ReactDOM.createRoot(projectsContainer);
+        root.render(h(ProjectExplorer, { initialProjects }));
+        // Hide static fallback only once React successfully mounts with data
+        const fallback = document.getElementById('projects-fallback');
+        if (fallback) fallback.style.display = 'none';
+      }
     }
 
     // 4. Mount Interactive AJAX Contact Form

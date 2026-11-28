@@ -43,7 +43,7 @@ PROFILE = {
         {
             "tag": "CORE STACK",
             "title": "Full-Stack Polyglot",
-            "subtitle": "TypeScript, React, Django, Node",
+            "subtitle": "TypeScript, Next.js, Python, Flask",
             "icon": "terminal",
             "status_icon": "integration_instructions"
         },
@@ -153,7 +153,7 @@ WORK_EXPERIENCE = [
             "Architect multi-tenant data isolation and role-based access control to keep each institution's data separate and secure",
             "Build core modules: admissions, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, staff records, and reports",
             "Automate results computation to reduce manual processing and grading errors for schools",
-            "Build full-stack features across React / Next.js frontend and Django / Flask / Node.js backend with PostgreSQL and Redis",
+            "Build full-stack features across TypeScript and Next.js / React with Node.js, Prisma ORM, PostgreSQL, and Redis",
             "Containerize services with Docker and deploy and maintain the live production system on Render at http://bonaveeict.com.ng",
             "Own product requirements, system design, development, testing, and production support end-to-end"
         ]
@@ -192,14 +192,14 @@ PROJECTS = [
             "Implemented automated results computation and reporting to replace manual grading workflows",
             "Implemented tenant isolation and role-based access for administrators, staff, and students",
             "Delivered a production PWA with responsive UI for desktop and mobile use in low-bandwidth environments",
-            "Stack: TypeScript, React, Next.js, Django / Flask, PostgreSQL, Redis, Docker, Render"
+            "Stack: TypeScript, Next.js, React, Node.js, Prisma ORM, PostgreSQL, Redis, NextAuth, Tailwind CSS, Render"
         ],
         "image": "images/project-portal.jpg",
-        "stack": "TypeScript, React, Next.js, Django / Flask, PostgreSQL, Redis, Docker, Render",
+        "stack": "TypeScript, Next.js, React, Node.js, Prisma ORM, PostgreSQL, Redis, NextAuth, Tailwind CSS, Render",
         "specs": [
-            {"label": "Stack", "value": "TypeScript, React, Next.js, Django/Flask"},
-            {"label": "Data & Ops", "value": "PostgreSQL, Redis, Docker, Render"},
-            {"label": "Status", "value": "5 Institutions Onboarded in Production"}
+            {"label": "App Architecture", "value": "TypeScript, Next.js 15 (App Router), React 19, Tailwind CSS"},
+            {"label": "Data & Backend", "value": "Node.js 20, Prisma ORM, PostgreSQL, Redis (ioredis)"},
+            {"label": "Auth & Hosting", "value": "NextAuth.js, Render Managed Cloud (bonaveeict.com.ng)"}
         ],
         "demo_url": "http://bonaveeict.com.ng",
         "demo_label": "LIVE SYSTEM"
@@ -216,14 +216,14 @@ PROJECTS = [
         "highlights": [
             "Built a personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies",
             "Designed a responsive, PWA-ready frontend with clear project documentation and links to live systems and source code",
-            "Stack: React, Next.js, TypeScript, HTML, CSS"
+            "Stack: Python, Flask, React 18, AJAX, Redis, Tailwind CSS, Jinja2, Vercel"
         ],
         "image": "images/project-erp.jpg",
-        "stack": "React, Next.js, TypeScript, HTML, CSS",
+        "stack": "Python, Flask, React 18, AJAX, Redis, Tailwind CSS, Jinja2, Vercel",
         "specs": [
-            {"label": "Front-End", "value": "React, Next.js, TypeScript, HTML, CSS"},
-            {"label": "Engine", "value": "Python/Flask, Redis, AJAX"},
-            {"label": "Source", "value": "github.com/bonaventurechinoso-code/portfolio"}
+            {"label": "Core Engine", "value": "Python 3, Flask (WSGI), Jinja2 Templates"},
+            {"label": "Dynamic Client UI", "value": "React 18, AJAX (Asynchronous Fetch), Tailwind CSS"},
+            {"label": "Caching & Deploy", "value": "Redis (In-Memory Telemetry & Rate-Limiting), Vercel"}
         ],
         "demo_url": "/",
         "demo_label": "LIVE DEMO",

@@ -262,8 +262,8 @@
       return projects.filter(p => {
         const matchesCategory =
           selectedFilter === 'ALL' ||
-          (selectedFilter === 'ERP' && (p.title.includes('ERP') || JSON.stringify(p.specs).includes('ERP') || JSON.stringify(p.specs).includes('Django'))) ||
-          (selectedFilter === 'WEB' && (p.title.includes('Portfolio') || JSON.stringify(p.specs).includes('Python') || JSON.stringify(p.specs).includes('React')));
+          (selectedFilter === 'ERP' && (p.id === 'school-erp' || p.title.includes('ERP') || JSON.stringify(p.specs).includes('Next.js') || JSON.stringify(p.specs).includes('Prisma'))) ||
+          (selectedFilter === 'WEB' && (p.id === 'bcm-portfolio' || p.title.includes('Portfolio') || JSON.stringify(p.specs).includes('Python') || JSON.stringify(p.specs).includes('Flask')));
 
         const q = searchQuery.toLowerCase().trim();
         const matchesSearch =

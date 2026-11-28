@@ -500,11 +500,7 @@
         if (data && data.success) {
           setStatus({
             type: 'success',
-            message: data.message || 'Message Delivered Successfully!',
-            name: formData.name,
-            email: formData.email,
-            subject: formData.subject,
-            userMessage: formData.message
+            message: data.message || 'Message Delivered Successfully!'
           });
           setFormData({ name: '', email: '', subject: '', message: '' });
         } else {
@@ -557,14 +553,14 @@
           h('button', {
             type: 'button',
             onClick: () => setStatus({ type: null, message: '' }),
-            className: 'px-3.5 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-white text-xs font-code-block transition-colors cursor-pointer'
+            className: 'px-4 py-2 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-white text-xs font-code-block font-semibold transition-colors cursor-pointer'
           }, 'Send Another Message'),
-          status.userMessage && h('a', {
-            href: `mailto:bonaventure.chinoso@gmail.com?subject=${encodeURIComponent(status.subject || 'Portfolio Inquiry')}&body=${encodeURIComponent(status.userMessage)}`,
-            className: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-slate-700 text-slate-200 border border-outline-variant text-xs font-code-block transition-colors'
+          h('a', {
+            href: 'mailto:bonaventure.chinoso@gmail.com',
+            className: 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container hover:bg-slate-700 text-slate-200 border border-outline-variant text-xs font-code-block transition-colors'
           }, [
-            h('span', { className: 'material-symbols-outlined text-sm text-primary' }, 'forward_to_inbox'),
-            h('span', null, 'Open in Email App')
+            h('span', { className: 'material-symbols-outlined text-sm text-primary' }, 'mail'),
+            h('span', null, 'Open Email Client')
           ])
         ])
       ]),

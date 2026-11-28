@@ -458,6 +458,37 @@
 
           <div class="flex flex-col gap-3 font-code-block text-xs">
             {% for channel in social_links %}
+            {% if channel.id == 'email' %}
+            <div class="p-3 sm:p-3.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary-container flex flex-col gap-2.5 transition-colors">
+              <div class="flex items-center justify-between">
+                <a class="flex items-center gap-3 min-w-0 flex-1 group" href="{{ channel.href }}" title="Click to send email via default client">
+                  <div class="size-8 rounded {{ channel.icon_bg }} flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-sm">{{ channel.icon }}</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-white font-medium truncate flex items-center gap-2">
+                      <span>{{ channel.title }}</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Active</span>
+                    </div>
+                    <div class="text-on-surface-variant text-[11px] break-all sm:break-normal group-hover:text-primary transition-colors">{{ channel.value }}</div>
+                  </div>
+                </a>
+                <a href="{{ channel.href }}" class="material-symbols-outlined text-outline hover:text-primary transition-colors text-base shrink-0 ml-2" title="Send email">
+                  {{ channel.action_icon }}
+                </a>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-outline-variant/40">
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ channel.value }}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded bg-surface-container-highest hover:bg-primary hover:text-white text-slate-200 text-[11px] font-medium transition-colors border border-outline-variant/60" title="Open and compose directly in Gmail">
+                  <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+                  <span>Open Gmail</span>
+                </a>
+                <button type="button" onclick="copyEmailAddress(this, '{{ channel.value }}')" class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded bg-surface-container-highest hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition-colors border border-outline-variant/60 cursor-pointer" title="Copy email address to clipboard">
+                  <span class="material-symbols-outlined text-[13px] btn-copy-icon">content_copy</span>
+                  <span class="btn-copy-label">Copy Email</span>
+                </button>
+              </div>
+            </div>
+            {% else %}
             <a class="p-3 rounded-lg bg-surface-container border border-outline-variant hover:border-primary-container flex items-center justify-between group transition-colors"
               href="{{ channel.href }}" {% if channel.href.startswith('http') %}rel="noopener noreferrer"
               target="_blank" {% endif %}>
@@ -474,6 +505,7 @@
                 class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-base shrink-0 ml-2">{{
                 channel.action_icon }}</span>
             </a>
+            {% endif %}
             {% endfor %}
           </div>
         </div>
@@ -542,5 +574,50 @@
       window.INITIAL_TELEMETRY = {};
     }
   })();
+
+  // Global Clipboard Helper for Direct Channel Email
+  window.copyEmailAddress = function (btn, email) {
+    var copyText = email || 'bonaventure.chinoso@gmail.com';
+    var label = btn ? btn.querySelector('.btn-copy-label') : null;
+    var icon = btn ? btn.querySelector('.btn-copy-icon') : null;
+    var origText = label ? label.textContent : 'Copy Email';
+    var origIcon = icon ? icon.textContent : 'content_copy';
+
+    function showSuccess() {
+      if (label) label.textContent = 'Copied!';
+      if (icon) icon.textContent = 'check';
+      if (btn) btn.classList.add('text-emerald-400', 'border-emerald-500/50');
+      setTimeout(function () {
+        if (label) label.textContent = origText;
+        if (icon) icon.textContent = origIcon;
+        if (btn) btn.classList.remove('text-emerald-400', 'border-emerald-500/50');
+      }, 2200);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyText).then(showSuccess).catch(function () {
+        fallbackCopy(copyText);
+      });
+    } else {
+      fallbackCopy(copyText);
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showSuccess();
+      } catch (err) {
+        if (label) label.textContent = 'Failed to copy';
+      }
+      document.body.removeChild(ta);
+    }
+  };
 </script>
 {% endblock %}

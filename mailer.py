@@ -82,9 +82,14 @@ def send_contact_email(name, email, subject, message, client_ip=None):
             <div class="field-label">Message Details</div>
             <div class="message-box">{message}</div>
           </div>
-          <a class="cta" href="mailto:{email}?subject=Re: {subject if subject else 'Inquiry'}&body=%0D%0A%0D%0A--- Original message from {name} ---%0D%0A{message}">
-            Reply to {name}
-          </a>
+          <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #3e484f;">
+            <p style="color: #bdc8d1; font-size: 13px; margin: 0 0 10px 0;">
+              To reply, hit <strong>Reply</strong> in your email client or click below:
+            </p>
+            <a class="cta" href="mailto:{email}" style="display: inline-block; background-color: #4f46e5; color: #ffffff !important; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 13px;">
+              Reply to {email}
+            </a>
+          </div>
         </div>
         <div class="footer">
           Delivered from Portfolio Engine &bull; Client IP: {client_ip or 'N/A'}

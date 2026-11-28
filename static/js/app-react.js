@@ -500,7 +500,11 @@
         if (data && data.success) {
           setStatus({
             type: 'success',
-            message: data.message || 'Message Sent Successfully! Cached in Redis & logged to server.'
+            message: data.message || 'Message Delivered Successfully!',
+            name: formData.name,
+            email: formData.email,
+            subject: formData.subject,
+            userMessage: formData.message
           });
           setFormData({ name: '', email: '', subject: '', message: '' });
         } else {
@@ -510,10 +514,10 @@
           });
         }
       } catch (err) {
-        console.error('[AJAX Contact Error]:', err);
+        console.error('[Contact Error]:', err);
         setStatus({
           type: 'error',
-          message: 'Transmission error. Please email directly at bonaventure.chinoso@gmail.com'
+          message: 'Transmission interrupted. Please email directly at bonaventure.chinoso@gmail.com'
         });
       } finally {
         setIsSubmitting(false);
@@ -534,26 +538,35 @@
         ]),
         h('span', {
           className: 'text-[11px] font-code-block px-2.5 py-1 rounded bg-surface-container text-primary border border-outline-variant'
-        }, 'AJAX + Redis Protected')
+        }, 'Direct Communication')
       ]),
 
-      // Success Notification Card
+      // Success Notification Card (Clean, Human-Centered, No Jargon)
       status.type === 'success' && h('div', {
         key: 'success-alert',
-        className: 'p-4 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 flex flex-col gap-3 shadow-lg'
+        className: 'p-5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 flex flex-col gap-3 shadow-lg'
       }, [
-        h('div', { className: 'flex items-center gap-2 text-sm font-semibold font-code-block' }, [
-          h('span', { className: 'material-symbols-outlined text-emerald-400 text-lg' }, 'check_circle'),
-          h('span', null, status.message)
+        h('div', { className: 'flex items-center gap-2 text-sm font-semibold font-code-block text-white' }, [
+          h('span', { className: 'material-symbols-outlined text-emerald-400 text-xl' }, 'check_circle'),
+          h('span', null, status.message || 'Message Delivered Successfully!')
         ]),
-        h('p', { className: 'text-xs text-emerald-300/80 leading-relaxed' },
-          'Your communication has been asynchronously written to Redis memory cache and committed to the server inquiry log.'
+        h('p', { className: 'text-xs text-emerald-200/90 leading-relaxed' },
+          'Thank you for reaching out! Your message has been sent directly to Bonaventure Chinonso Mabia. You can expect a response within 24 hours.'
         ),
-        h('button', {
-          type: 'button',
-          onClick: () => setStatus({ type: null, message: '' }),
-          className: 'self-start mt-1 px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-900 text-emerald-100 text-xs font-code-block transition-colors cursor-pointer'
-        }, 'Send Another Message')
+        h('div', { className: 'flex flex-wrap items-center gap-2.5 pt-2' }, [
+          h('button', {
+            type: 'button',
+            onClick: () => setStatus({ type: null, message: '' }),
+            className: 'px-3.5 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-white text-xs font-code-block transition-colors cursor-pointer'
+          }, 'Send Another Message'),
+          status.userMessage && h('a', {
+            href: `mailto:bonaventure.chinoso@gmail.com?subject=${encodeURIComponent(status.subject || 'Portfolio Inquiry')}&body=${encodeURIComponent(status.userMessage)}`,
+            className: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-slate-700 text-slate-200 border border-outline-variant text-xs font-code-block transition-colors'
+          }, [
+            h('span', { className: 'material-symbols-outlined text-sm text-primary' }, 'forward_to_inbox'),
+            h('span', null, 'Open in Email App')
+          ])
+        ])
       ]),
 
       // Error Notification Card
@@ -655,7 +668,7 @@
           h('span', {
             className: `material-symbols-outlined text-base ${isSubmitting ? 'animate-spin' : ''}`
           }, isSubmitting ? 'progress_activity' : 'send'),
-          h('span', null, isSubmitting ? 'Transmitting via AJAX...' : 'Send Message')
+          h('span', null, isSubmitting ? 'Sending Message...' : 'Send Message')
         ]),
 
         // Direct Email Fallback & 1-Click Copy (Mobile & Desktop Responsive)

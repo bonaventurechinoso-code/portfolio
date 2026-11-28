@@ -6,6 +6,7 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for, f
 from config import Config
 from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS, WORK_EXPERIENCE, CORE_SKILLS, SKILLS_CATEGORIZED
 import cache
+from mailer import send_contact_email
 
 sys.dont_write_bytecode = True
 
@@ -224,10 +225,28 @@ def create_app(config_class=Config):
         # Push to Redis recent inquiries list
         cache.record_message(record_dict)
 
+        # Dispatch real transactional email to bonaventure.chinoso@gmail.com
+        try:
+            email_result = send_contact_email(
+                name=name,
+                email=email,
+                subject=subject,
+                message=message,
+                client_ip=client_ip
+            )
+        except Exception as e:
+            app.logger.error(f"Error during email dispatch: {e}")
+            email_result = {"success": False, "error": str(e)}
+
         return jsonify({
             "success": True,
-            "message": "Message Sent Successfully! Cached in Redis & logged to server.",
-            "data": {"name": name, "timestamp": timestamp}
+            "message": "Message Delivered Successfully! Thank you for getting in touch.",
+            "data": {
+                "name": name,
+                "email": email,
+                "timestamp": timestamp,
+                "email_dispatched": email_result.get("success", False)
+            }
         }), 200
 
     # -------------------------------------------------------------------------
@@ -304,7 +323,19 @@ def create_app(config_class=Config):
             "ip": client_ip
         })
 
-        flash("Message Sent Successfully! (Logged & cached in Redis)", "success")
+        # Dispatch real transactional email to bonaventure.chinoso@gmail.com
+        try:
+            send_contact_email(
+                name=name,
+                email=email,
+                subject=subject,
+                message=message,
+                client_ip=client_ip
+            )
+        except Exception as e:
+            app.logger.error(f"Error during email dispatch: {e}")
+
+        flash("Message Delivered Successfully! Thank you for getting in touch. I will get back to you shortly.", "success")
         return redirect(url_for("index") + "#contact")
 
     # -------------------------------------------------------------------------

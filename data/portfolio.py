@@ -50,7 +50,7 @@ PROFILE = {
         {
             "tag": "INFRASTRUCTURE",
             "title": "DevOps & Cloud",
-            "subtitle": "Docker, PostgreSQL, Redis, Render",
+            "subtitle": "Docker, Linux, Render, Vercel",
             "icon": "deployed_code",
             "status_icon": "published_with_changes"
         }
@@ -76,7 +76,7 @@ SKILLS_CATEGORIZED = [
     },
     {
         "category": "DevOps & Tools",
-        "skills": ["Docker", "Git", "Linux", "Render"]
+        "skills": ["Docker", "Git", "GitHub", "Linux", "Render", "Vercel", "Nginx", "CI/CD"]
     }
 ]
 
@@ -85,7 +85,7 @@ CORE_SKILLS = [
     "React", "Next.js", "PWA", "Responsive Web Design",
     "Node.js", "Express.js", "Django", "Flask",
     "PostgreSQL", "Redis",
-    "Docker", "Git", "Linux", "Render"
+    "Docker", "Git", "GitHub", "Linux", "Render", "Vercel", "Nginx", "CI/CD"
 ]
 
 SKILLS = [
@@ -127,14 +127,18 @@ SKILLS = [
     {
         "id": "devops",
         "category": "DevOps & Tools",
-        "subtitle": "Containers, Cloud & Operating Systems",
+        "subtitle": "Containers, Cloud & Deployment Automation",
         "badge": "DEVOPS",
         "icon": "settings_suggest",
         "skills": [
             "Docker",
             "Git",
+            "GitHub",
             "Linux",
-            "Render"
+            "Render",
+            "Vercel",
+            "Nginx",
+            "CI/CD"
         ]
     }
 ]

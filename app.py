@@ -445,7 +445,7 @@ def create_app(config_class=Config):
             f"- Frontend & Web: React, Next.js, PWA, Responsive Web Design\n"
             f"- Backend & Frameworks: Node.js, Express.js, Django, Flask\n"
             f"- Databases & Caching: PostgreSQL, Redis\n"
-            f"- DevOps & Tools: Docker, Git, Linux, Render\n\n"
+            f"- DevOps & Tools: Docker, Git, GitHub, Linux, Render, Vercel, Nginx, CI/CD\n\n"
             f"EXPERIENCE:\n\n"
             f"Founder & Software Engineer — BonaveeICT | Awka (2023 – Present)\n"
             f"- Design and build School ERP, a multi-tenant platform now onboarded across 5 institutions for staff and student lifecycle management\n"

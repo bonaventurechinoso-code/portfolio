@@ -497,7 +497,25 @@
           }
         }
 
-        if (data && data.success) {
+        if (data && data.success && data.email_dispatched) {
+          setStatus({
+            type: 'success',
+            message: data.message || 'Message Delivered to Inbox!'
+          });
+          setFormData({ name: '', email: '', subject: '', message: '' });
+        } else if (data && data.email_dispatched === false) {
+          setStatus({
+            type: 'action_required',
+            message: data.message || 'Direct transmission required',
+            notice: data.notice || 'Your message was saved to server memory, but automated email dispatch is pending provider credentials on this host.',
+            gmail_url: data.gmail_url,
+            mailto_url: data.mailto_url,
+            senderName: formData.name,
+            senderEmail: formData.email,
+            subject: formData.subject,
+            userMessage: formData.message
+          });
+        } else if (data && data.success) {
           setStatus({
             type: 'success',
             message: data.message || 'Message Delivered Successfully!'
@@ -537,14 +555,14 @@
         }, 'Direct Communication')
       ]),
 
-      // Success Notification Card (Clean, Human-Centered, No Jargon)
+      // Success Notification Card (Delivered directly to Inbox via provider)
       status.type === 'success' && h('div', {
         key: 'success-alert',
         className: 'p-5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 flex flex-col gap-3 shadow-lg'
       }, [
         h('div', { className: 'flex items-center gap-2 text-sm font-semibold font-code-block text-white' }, [
           h('span', { className: 'material-symbols-outlined text-emerald-400 text-xl' }, 'check_circle'),
-          h('span', null, status.message || 'Message Delivered Successfully!')
+          h('span', null, status.message || 'Message Delivered to Inbox!')
         ]),
         h('p', { className: 'text-xs text-emerald-200/90 leading-relaxed' },
           'Thank you for reaching out! Your message has been sent directly to Bonaventure Chinonso Mabia. You can expect a response within 24 hours.'
@@ -562,6 +580,57 @@
             h('span', { className: 'material-symbols-outlined text-sm text-primary' }, 'mail'),
             h('span', null, 'Open Email Client')
           ])
+        ])
+      ]),
+
+      // Action Required Card (Honest, Helpful, One-Click Delivery when automated provider is pending)
+      status.type === 'action_required' && h('div', {
+        key: 'action-alert',
+        className: 'p-5 rounded-xl bg-amber-950/70 border border-amber-500/50 text-amber-200 flex flex-col gap-3 shadow-lg'
+      }, [
+        h('div', { className: 'flex items-center gap-2 text-sm font-semibold font-code-block text-amber-300' }, [
+          h('span', { className: 'material-symbols-outlined text-amber-400 text-xl' }, 'mark_email_unread'),
+          h('span', null, 'Inquiry Logged — Send Directly to Inbox')
+        ]),
+        h('p', { className: 'text-xs text-amber-200/90 leading-relaxed' },
+          status.notice || 'Your message has been recorded in the server log. To ensure Bonaventure receives it immediately in his personal inbox, please send it using either of the 1-click options below:'
+        ),
+        h('div', { className: 'flex flex-wrap items-center gap-2.5 pt-2' }, [
+          status.gmail_url && h('a', {
+            href: status.gmail_url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-code-block font-semibold shadow-md transition-all'
+          }, [
+            h('span', { className: 'material-symbols-outlined text-sm' }, 'open_in_new'),
+            h('span', null, 'Send via Gmail (Prefilled)')
+          ]),
+          status.mailto_url && h('a', {
+            href: status.mailto_url,
+            className: 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container hover:bg-slate-700 text-slate-200 border border-outline-variant text-xs font-code-block transition-colors'
+          }, [
+            h('span', { className: 'material-symbols-outlined text-sm text-primary' }, 'mail'),
+            h('span', null, 'Send via Email App')
+          ]),
+          h('button', {
+            type: 'button',
+            onClick: () => {
+              var fullMsg = `From: ${status.senderName || ''} (${status.senderEmail || ''})\nSubject: ${status.subject || ''}\n\n${status.userMessage || ''}`;
+              if (navigator.clipboard) {
+                navigator.clipboard.writeText(fullMsg);
+              }
+              alert('Message copied to clipboard!');
+            },
+            className: 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container hover:bg-slate-700 text-slate-300 border border-outline-variant text-xs font-code-block transition-colors cursor-pointer'
+          }, [
+            h('span', { className: 'material-symbols-outlined text-xs' }, 'content_copy'),
+            h('span', null, 'Copy Message')
+          ]),
+          h('button', {
+            type: 'button',
+            onClick: () => setStatus({ type: null, message: '' }),
+            className: 'text-xs text-amber-400/80 hover:text-amber-200 font-code-block underline ml-auto cursor-pointer'
+          }, 'Dismiss')
         ])
       ]),
 

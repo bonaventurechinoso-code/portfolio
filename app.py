@@ -1,12 +1,13 @@
 
 import os
 import sys
+import urllib.parse
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, Response, send_file, send_from_directory
 from config import Config
 from data.portfolio import PROFILE, SKILLS, PROJECTS, EDUCATION, SOCIAL_LINKS, WORK_EXPERIENCE, CORE_SKILLS, SKILLS_CATEGORIZED
 import cache
-from mailer import send_contact_email
+from mailer import send_contact_email, is_email_provider_configured, DEFAULT_RECIPIENT
 
 sys.dont_write_bytecode = True
 
@@ -48,6 +49,7 @@ def create_app(config_class=Config):
         return jsonify({
             "status": "ok",
             "redis": cache.is_redis_available(),
+            "email_configured": is_email_provider_configured(),
             "telemetry": cache.get_telemetry_stats()
         })
 
@@ -236,18 +238,46 @@ def create_app(config_class=Config):
             )
         except Exception as e:
             app.logger.error(f"Error during email dispatch: {e}")
-            email_result = {"success": False, "error": str(e)}
+            email_result = {"success": False, "error": str(e), "errors": [str(e)]}
 
-        return jsonify({
-            "success": True,
-            "message": "Message Delivered Successfully! Thank you for getting in touch.",
-            "data": {
-                "name": name,
-                "email": email,
-                "timestamp": timestamp,
-                "email_dispatched": email_result.get("success", False)
-            }
-        }), 200
+        recipient_email = os.environ.get("CONTACT_RECIPIENT_EMAIL", DEFAULT_RECIPIENT)
+        quoted_subject = urllib.parse.quote(f"[Portfolio Inquiry] {subject if subject else 'Message from ' + name}")
+        quoted_body = urllib.parse.quote(f"From: {name} ({email})\n\n{message}")
+        gmail_url = f"https://mail.google.com/mail/?view=cm&fs=1&to={recipient_email}&su={quoted_subject}&body={quoted_body}"
+        mailto_url = f"mailto:{recipient_email}?subject={quoted_subject}&body={quoted_body}"
+
+        if email_result.get("success", False):
+            return jsonify({
+                "success": True,
+                "email_dispatched": True,
+                "method": email_result.get("method"),
+                "message": "Message Delivered to Inbox! Thank you for getting in touch.",
+                "data": {
+                    "name": name,
+                    "email": email,
+                    "timestamp": timestamp,
+                    "email_dispatched": True
+                }
+            }), 200
+        else:
+            app.logger.warning(f"Email dispatch not completed: {email_result}")
+            return jsonify({
+                "success": False,
+                "email_dispatched": False,
+                "message": "Direct transmission required: Automated email service is pending credentials on this host.",
+                "notice": email_result.get("notice") or "Email service is awaiting configuration in Vercel environment.",
+                "errors": email_result.get("errors", []),
+                "gmail_url": gmail_url,
+                "mailto_url": mailto_url,
+                "data": {
+                    "name": name,
+                    "email": email,
+                    "subject": subject,
+                    "message": message,
+                    "recipient": recipient_email,
+                    "email_dispatched": False
+                }
+            }), 200
 
     # -------------------------------------------------------------------------
     # AJAX Route: GET /api/messages (Recent Inquiries via Redis)
@@ -325,7 +355,7 @@ def create_app(config_class=Config):
 
         # Dispatch real transactional email to bonaventure.chinoso@gmail.com
         try:
-            send_contact_email(
+            email_result = send_contact_email(
                 name=name,
                 email=email,
                 subject=subject,
@@ -334,8 +364,12 @@ def create_app(config_class=Config):
             )
         except Exception as e:
             app.logger.error(f"Error during email dispatch: {e}")
+            email_result = {"success": False, "error": str(e)}
 
-        flash("Message Delivered Successfully! Thank you for getting in touch. I will get back to you shortly.", "success")
+        if email_result.get("success", False):
+            flash("Message Delivered to Inbox! Thank you for getting in touch. I will get back to you shortly.", "success")
+        else:
+            flash(f"Inquiry logged to server memory. Note: automated email delivery is awaiting provider credentials. You can also reach Bonaventure directly at {DEFAULT_RECIPIENT}.", "warning")
         return redirect(url_for("index") + "#contact")
 
     # -------------------------------------------------------------------------

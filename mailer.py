@@ -16,16 +16,37 @@ from datetime import datetime
 DEFAULT_RECIPIENT = "bonaventure.chinoso@gmail.com"
 
 
+def is_email_provider_configured():
+    """Returns True if any transactional email delivery provider is configured."""
+    return bool(
+        os.environ.get("RESEND_API_KEY") or
+        os.environ.get("RESEND_KEY") or
+        os.environ.get("BREVO_API_KEY") or
+        (os.environ.get("SMTP_USER") and os.environ.get("SMTP_PASS")) or
+        os.environ.get("CONTACT_WEBHOOK_URL") or
+        os.environ.get("FORMSPREE_ID")
+    )
+
+
 def send_contact_email(name, email, subject, message, client_ip=None):
     """
     Dispatches contact inquiry email to Bonaventure Chinonso Mabia.
+    Supports Resend API, Brevo REST API, Standard SMTP, and Webhooks.
+    Collects diagnostics on any provider failures.
     
     Returns:
-        dict: {"success": bool, "method": str, "error": str | None}
+        dict: {
+            "success": bool,
+            "method": str,
+            "error": str | None,
+            "errors": list[str],
+            "notice": str
+        }
     """
     recipient = os.environ.get("CONTACT_RECIPIENT_EMAIL", DEFAULT_RECIPIENT).strip()
     clean_subject = f"[Portfolio Inquiry] {subject if subject else 'New Message'} - from {name}"
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")
+    errors = []
 
     # Plain text body
     text_content = (
@@ -100,9 +121,9 @@ def send_contact_email(name, email, subject, message, client_ip=None):
     """
 
     # -------------------------------------------------------------------------
-    # METHOD 1: Resend REST API (Recommended for Vercel Serverless)
+    # METHOD 1: Resend REST API (Recommended for Vercel Serverless - HTTPS)
     # -------------------------------------------------------------------------
-    resend_api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    resend_api_key = os.environ.get("RESEND_API_KEY", "").strip() or os.environ.get("RESEND_KEY", "").strip()
     if resend_api_key:
         try:
             req_data = json.dumps({
@@ -127,19 +148,89 @@ def send_contact_email(name, email, subject, message, client_ip=None):
 
             with urllib.request.urlopen(req, timeout=10) as resp:
                 resp_body = resp.read().decode("utf-8")
-                return {"success": True, "method": "resend", "details": resp_body}
+                return {"success": True, "method": "resend", "details": resp_body, "errors": []}
+        except urllib.error.HTTPError as he:
+            err_body = he.read().decode("utf-8", errors="ignore")
+            errors.append(f"Resend HTTP {he.code}: {err_body}")
         except Exception as e:
-            # Fall through to next method
-            pass
+            errors.append(f"Resend Error: {e}")
 
     # -------------------------------------------------------------------------
-    # METHOD 2: Standard SMTP (Gmail, Brevo, SendGrid, Mailgun, SES)
+    # METHOD 2: Brevo (Sendinblue) REST API (HTTPS - Never blocked by firewall)
+    # -------------------------------------------------------------------------
+    brevo_api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    if brevo_api_key:
+        try:
+            sender_email = os.environ.get("BREVO_SENDER_EMAIL", recipient)
+            req_data = json.dumps({
+                "sender": {"name": "Portfolio Contact", "email": sender_email},
+                "to": [{"email": recipient, "name": "Bonaventure Chinonso Mabia"}],
+                "replyTo": {"email": email, "name": name},
+                "subject": clean_subject,
+                "htmlContent": html_content,
+                "textContent": text_content
+            }).encode("utf-8")
+
+            req = urllib.request.Request(
+                "https://api.brevo.com/v3/smtp/email",
+                data=req_data,
+                headers={
+                    "api-key": brevo_api_key,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                method="POST"
+            )
+
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                resp_body = resp.read().decode("utf-8")
+                return {"success": True, "method": "brevo", "details": resp_body, "errors": []}
+        except urllib.error.HTTPError as he:
+            err_body = he.read().decode("utf-8", errors="ignore")
+            errors.append(f"Brevo HTTP {he.code}: {err_body}")
+        except Exception as e:
+            errors.append(f"Brevo Error: {e}")
+
+    # -------------------------------------------------------------------------
+    # METHOD 3: Formspree / Webhook forwarder (HTTPS)
+    # -------------------------------------------------------------------------
+    webhook_url = os.environ.get("CONTACT_WEBHOOK_URL") or os.environ.get("FORMSPREE_URL")
+    formspree_id = os.environ.get("FORMSPREE_ID")
+    if not webhook_url and formspree_id:
+        webhook_url = f"https://formspree.io/f/{formspree_id}"
+
+    if webhook_url:
+        try:
+            hook_data = json.dumps({
+                "name": name,
+                "email": email,
+                "_replyto": email,
+                "subject": subject if subject else "Portfolio Inquiry",
+                "message": message,
+                "_client_ip": client_ip
+            }).encode("utf-8")
+
+            req = urllib.request.Request(
+                webhook_url,
+                data=hook_data,
+                headers={"Content-Type": "application/json", "Accept": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return {"success": True, "method": "webhook", "errors": []}
+        except urllib.error.HTTPError as he:
+            err_body = he.read().decode("utf-8", errors="ignore")
+            errors.append(f"Webhook HTTP {he.code}: {err_body}")
+        except Exception as e:
+            errors.append(f"Webhook Error: {e}")
+
+    # -------------------------------------------------------------------------
+    # METHOD 4: Standard SMTP (Gmail, Brevo, SendGrid, Mailgun)
     # -------------------------------------------------------------------------
     smtp_host = os.environ.get("SMTP_HOST") or os.environ.get("MAIL_HOST")
     smtp_user = os.environ.get("SMTP_USER") or os.environ.get("MAIL_USERNAME")
-    smtp_pass = os.environ.get("SMTP_PASS") or os.environ.get("MAIL_PASSWORD")
+    smtp_pass = os.environ.get("SMTP_PASS") or os.environ.get("MAIL_PASSWORD") or os.environ.get("GMAIL_APP_PASSWORD")
 
-    # If only user & pass are provided and user is @gmail.com, default to Gmail SMTP
     if not smtp_host and smtp_user and "@gmail.com" in smtp_user:
         smtp_host = "smtp.gmail.com"
 
@@ -158,9 +249,9 @@ def send_contact_email(name, email, subject, message, client_ip=None):
             msg.attach(MIMEText(html_content, "html", "utf-8"))
 
             if smtp_port == 465 or smtp_secure:
-                server = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=12)
+                server = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10)
             else:
-                server = smtplib.SMTP(smtp_host, smtp_port, timeout=12)
+                server = smtplib.SMTP(smtp_host, smtp_port, timeout=10)
                 server.ehlo()
                 server.starttls()
                 server.ehlo()
@@ -168,46 +259,23 @@ def send_contact_email(name, email, subject, message, client_ip=None):
             server.login(smtp_user, smtp_pass)
             server.sendmail(smtp_user, [recipient], msg.as_string())
             server.quit()
-            return {"success": True, "method": "smtp", "host": smtp_host}
+            return {"success": True, "method": "smtp", "host": smtp_host, "errors": []}
         except Exception as e:
-            # Log error and fall through
-            pass
+            errors.append(f"SMTP Error: {e}")
+
+    # If no provider environment variables were set at all
+    if not (resend_api_key or brevo_api_key or webhook_url or (smtp_host and smtp_user and smtp_pass)):
+        errors.append("No transactional email provider credentials configured on server.")
 
     # -------------------------------------------------------------------------
-    # METHOD 3: Formspree / Webhook forwarder (if configured)
-    # -------------------------------------------------------------------------
-    webhook_url = os.environ.get("CONTACT_WEBHOOK_URL") or os.environ.get("FORMSPREE_URL")
-    formspree_id = os.environ.get("FORMSPREE_ID")
-    if not webhook_url and formspree_id:
-        webhook_url = f"https://formspree.io/f/{formspree_id}"
-
-    if webhook_url:
-        try:
-            hook_data = json.dumps({
-                "name": name,
-                "email": email,
-                "_replyto": email,
-                "subject": subject,
-                "message": message,
-                "_client_ip": client_ip
-            }).encode("utf-8")
-
-            req = urllib.request.Request(
-                webhook_url,
-                data=hook_data,
-                headers={"Content-Type": "application/json", "Accept": "application/json"},
-                method="POST"
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                return {"success": True, "method": "webhook"}
-        except Exception as e:
-            pass
-
-    # -------------------------------------------------------------------------
-    # METHOD 4: Stored in Redis & Persistent Log (Safe fallback)
+    # METHOD 5: Stored in Redis & Persistent Log (Safe fallback)
     # -------------------------------------------------------------------------
     return {
         "success": False,
         "method": "stored_locally",
-        "notice": "Message stored securely in system log & Redis cache. Configure SMTP or RESEND_API_KEY in Vercel environment to dispatch live emails."
+        "errors": errors,
+        "notice": (
+            "Message saved to server inquiry log. Automated email dispatch is awaiting "
+            "an email provider key (RESEND_API_KEY, BREVO_API_KEY, or SMTP_PASS) in the environment."
+        )
     }

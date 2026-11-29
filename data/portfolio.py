@@ -8,7 +8,7 @@ PROFILE = {
     "name_caps": "BONAVENTURE CHINONSO MABIA",
     "title": "Software Engineer | Full-Stack & Backend Developer",
     "avatar": "images/bonaventure-passport.jpg",
-    "location": "Awka, Anambra State, Nigeria",
+    "location": "Open to Remote Worldwide | GMT+1",
     "phone": "+234 810 703 8909",
     "email": "bonaventure.chinoso@gmail.com",
     "linkedin": "http://linkedin.com/in/bonaventure-mabia-b82183177",

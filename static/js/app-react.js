@@ -250,164 +250,83 @@
   }
 
   // =========================================================================
-  // 3. INTERACTIVE PROJECT EXPLORER (React Filtering & AJAX Data)
+  // 3. INTERACTIVE PROJECT EXPLORER (React Cards Grid)
   // =========================================================================
   function ProjectExplorer(props) {
-    const [projects, setProjects] = useState(props.initialProjects || []);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [selectedFilter, setSelectedFilter] = useState('ALL');
+    const [projects] = useState(props.initialProjects || []);
 
-    // Filter projects dynamically
-    const filteredProjects = useMemo(() => {
-      return projects.filter(p => {
-        const matchesCategory =
-          selectedFilter === 'ALL' ||
-          (selectedFilter === 'ERP' && (p.id === 'school-erp' || p.title.includes('ERP') || JSON.stringify(p.specs).includes('Next.js') || JSON.stringify(p.specs).includes('Prisma'))) ||
-          (selectedFilter === 'WEB' && (p.id === 'bcm-portfolio' || p.title.includes('Portfolio') || JSON.stringify(p.specs).includes('Python') || JSON.stringify(p.specs).includes('Flask')));
-
-        const q = searchQuery.toLowerCase().trim();
-        const matchesSearch =
-          !q ||
-          p.title.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q) ||
-          (p.specs && p.specs.some(s => s.value.toLowerCase().includes(q) || s.label.toLowerCase().includes(q)));
-
-        return matchesCategory && matchesSearch;
-      });
-    }, [projects, searchQuery, selectedFilter]);
-
-    return h('div', { className: 'flex flex-col gap-6' }, [
-      // Control bar: Search Input + Category Tabs
-      h('div', {
-        key: 'controls',
-        className: 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container border border-outline-variant/70 shadow-sm'
+    return h('div', {
+      className: 'grid grid-cols-1 md:grid-cols-2 gap-8'
+    }, projects.map(project => {
+      return h('article', {
+        key: project.id,
+        className: 'rounded-xl border border-outline-variant bg-surface-container-low overflow-hidden flex flex-col justify-between group hover:border-primary-container transition-all shadow-sm'
       }, [
-        // Search Input
-        h('div', { className: 'relative flex-1 max-w-md' }, [
-          h('span', {
-            className: 'material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg pointer-events-none'
-          }, 'search'),
-          h('input', {
-            type: 'text',
-            value: searchQuery,
-            onChange: e => setSearchQuery(e.target.value),
-            placeholder: 'Search architecture, stack (e.g. ERP, Next.js, Python)...',
-            className: 'w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-10 pr-9 py-2 text-xs font-code-block text-white placeholder-outline transition-all outline-none'
+        // Project Image & Badge
+        h('div', { className: 'relative aspect-video w-full overflow-hidden bg-surface-container border-b border-outline-variant' }, [
+          h('img', {
+            src: `/static/${project.image}`,
+            alt: project.title,
+            className: 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500',
+            loading: 'lazy',
+            onError: e => {
+              e.target.onerror = null;
+              e.target.src = '/static/images/project-portal.jpg';
+            }
           }),
-          searchQuery && h('button', {
-            type: 'button',
-            onClick: () => setSearchQuery(''),
-            className: 'absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-white text-xs'
-          }, '✕')
+          h('div', { className: 'absolute top-3 left-3' }, [
+            h('span', {
+              className: 'px-2.5 py-1 rounded text-[11px] font-code-block font-semibold bg-surface-container-highest/90 text-primary border border-primary/20 backdrop-blur-sm'
+            }, project.badge)
+          ])
         ]),
 
-        // Filter Pills
-        h('div', { className: 'flex flex-wrap items-center gap-2 text-xs font-code-block' }, [
-          h('button', {
-            key: 'filter-all',
-            onClick: () => setSelectedFilter('ALL'),
-            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'ALL' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
-          }, `All Systems (${projects.length})`),
-          h('button', {
-            key: 'filter-erp',
-            onClick: () => setSelectedFilter('ERP'),
-            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'ERP' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
-          }, 'Multi-Tenant ERP'),
-          h('button', {
-            key: 'filter-web',
-            onClick: () => setSelectedFilter('WEB'),
-            className: `px-3 py-1.5 rounded-lg transition-all ${selectedFilter === 'WEB' ? 'bg-indigo-600 text-white font-semibold shadow' : 'bg-surface-container-low text-on-surface-variant hover:text-white border border-outline-variant'}`
-          }, 'Full-Stack / React')
-        ])
-      ]),
+        // Card Body
+        h('div', { className: 'p-6 flex flex-col gap-5 flex-grow justify-between' }, [
+          h('div', { className: 'flex flex-col gap-3' }, [
+            h('h3', { className: 'text-lg sm:text-xl font-bold text-white group-hover:text-primary transition-colors leading-snug' },
+              project.title
+            ),
+            h('p', { className: 'text-xs sm:text-sm text-on-surface-variant leading-relaxed' },
+              project.description
+            )
+          ]),
 
-      // Projects Grid
-      filteredProjects.length === 0
-        ? h('div', {
-            key: 'empty',
-            className: 'p-12 text-center rounded-xl border border-outline-variant bg-surface-container-low flex flex-col items-center justify-center gap-3'
-          }, [
-            h('span', { className: 'material-symbols-outlined text-4xl text-outline' }, 'search_off'),
-            h('p', { className: 'text-sm font-semibold text-white' }, 'No architecture matched your search.'),
-            h('button', {
-              onClick: () => { setSearchQuery(''); setSelectedFilter('ALL'); },
-              className: 'text-xs text-primary font-code-block hover:underline'
-            }, 'Reset Filters')
-          ])
-        : h('div', {
-            key: 'grid',
-            className: 'grid grid-cols-1 md:grid-cols-2 gap-8'
-          }, filteredProjects.map(project => {
-            return h('article', {
-              key: project.id,
-              className: 'rounded-xl border border-outline-variant bg-surface-container-low overflow-hidden flex flex-col justify-between group hover:border-primary-container transition-all shadow-sm'
+          // Specs Grid
+          h('div', { className: 'grid grid-cols-1 gap-2 pt-4 border-t border-outline-variant/60 font-code-block text-xs' },
+            (project.specs || []).map((spec, sIdx) => {
+              return h('div', { key: sIdx, className: 'flex items-center justify-between text-on-surface-variant' }, [
+                h('span', { className: 'text-outline text-[11px]' }, `${spec.label}:`),
+                h('span', { className: 'text-white font-medium' }, spec.value)
+              ]);
+            })
+          ),
+
+          // Action Buttons
+          h('div', { className: 'flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3' }, [
+            h('a', {
+              href: project.demo_url,
+              target: project.demo_url && project.demo_url.startsWith('http') ? '_blank' : undefined,
+              rel: project.demo_url && project.demo_url.startsWith('http') ? 'noopener noreferrer' : undefined,
+              className: 'w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950'
             }, [
-              // Project Image & Badge
-              h('div', { className: 'relative aspect-video w-full overflow-hidden bg-surface-container border-b border-outline-variant' }, [
-                h('img', {
-                  src: `/static/${project.image}`,
-                  alt: project.title,
-                  className: 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500',
-                  loading: 'lazy',
-                  onError: e => {
-                    e.target.onerror = null;
-                    e.target.src = '/static/images/project-portal.jpg';
-                  }
-                }),
-                h('div', { className: 'absolute top-3 left-3' }, [
-                  h('span', {
-                    className: 'px-2.5 py-1 rounded text-[11px] font-code-block font-semibold bg-surface-container-highest/90 text-primary border border-primary/20 backdrop-blur-sm'
-                  }, project.badge)
-                ])
-              ]),
+              h('span', { className: 'material-symbols-outlined text-base' }, 'rocket_launch'),
+              h('span', null, project.demo_label || 'LIVE DEMO')
+            ]),
 
-              // Card Body
-              h('div', { className: 'p-6 flex flex-col gap-5 flex-grow justify-between' }, [
-                h('div', { className: 'flex flex-col gap-3' }, [
-                  h('h3', { className: 'text-lg sm:text-xl font-bold text-white group-hover:text-primary transition-colors leading-snug' },
-                    project.title
-                  ),
-                  h('p', { className: 'text-xs sm:text-sm text-on-surface-variant leading-relaxed' },
-                    project.description
-                  )
-                ]),
-
-                // Specs Grid
-                h('div', { className: 'grid grid-cols-1 gap-2 pt-4 border-t border-outline-variant/60 font-code-block text-xs' },
-                  (project.specs || []).map((spec, sIdx) => {
-                    return h('div', { key: sIdx, className: 'flex items-center justify-between text-on-surface-variant' }, [
-                      h('span', { className: 'text-outline text-[11px]' }, `${spec.label}:`),
-                      h('span', { className: 'text-white font-medium' }, spec.value)
-                    ]);
-                  })
-                ),
-
-                // Action Buttons
-                h('div', { className: 'flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3' }, [
-                  h('a', {
-                    href: project.demo_url,
-                    target: project.demo_url && project.demo_url.startsWith('http') ? '_blank' : undefined,
-                    rel: project.demo_url && project.demo_url.startsWith('http') ? 'noopener noreferrer' : undefined,
-                    className: 'w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950'
-                  }, [
-                    h('span', { className: 'material-symbols-outlined text-base' }, 'rocket_launch'),
-                    h('span', null, project.demo_label || 'LIVE DEMO')
-                  ]),
-
-                  project.source_url && h('a', {
-                    href: project.source_url,
-                    target: '_blank',
-                    rel: 'noopener noreferrer',
-                    className: 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950'
-                  }, [
-                    h('span', { className: 'material-symbols-outlined text-base' }, 'code'),
-                    h('span', null, 'Source Code')
-                  ])
-                ])
-              ])
-            ]);
-          }))
-    ]);
+            project.source_url && h('a', {
+              href: project.source_url,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700 font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-slate-700 hover:text-white hover:border-slate-500 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:ring-offset-slate-950'
+            }, [
+              h('span', { className: 'material-symbols-outlined text-base' }, 'code'),
+              h('span', null, 'Source Code')
+            ])
+          ])
+        ])
+      ]);
+    }));
   }
 
   // =========================================================================
@@ -669,7 +588,7 @@
               required: true,
               value: formData.name,
               onChange: handleChange,
-              placeholder: 'e.g. Alexander Vance',
+              placeholder: 'Your full name',
               className: 'w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded px-3.5 py-2.5 text-sm text-white placeholder-outline transition-colors outline-none'
             })
           ]),
@@ -684,7 +603,7 @@
               required: true,
               value: formData.email,
               onChange: handleChange,
-              placeholder: 'alexander@company.com',
+              placeholder: 'you@company.com',
               className: 'w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded px-3.5 py-2.5 text-sm text-white placeholder-outline transition-colors outline-none'
             })
           ])
@@ -727,13 +646,14 @@
         // Submit Button
         h('button', {
           type: 'submit',
+          'data-role': 'contact-submit',
           disabled: isSubmitting,
-          className: 'mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+          className: 'mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg !bg-indigo-600 !text-white font-semibold text-sm tracking-wide transition-all duration-200 ease-in-out hover:!bg-indigo-500 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
         }, [
           h('span', {
-            className: `material-symbols-outlined text-base ${isSubmitting ? 'animate-spin' : ''}`
+            className: `material-symbols-outlined text-base !text-white ${isSubmitting ? 'animate-spin' : ''}`
           }, isSubmitting ? 'progress_activity' : 'send'),
-          h('span', null, isSubmitting ? 'Sending Message...' : 'Send Message')
+          h('span', { className: '!text-white' }, isSubmitting ? 'Sending Message...' : 'Send Message')
         ]),
 
         // Direct Email Fallback & 1-Click Copy (Mobile & Desktop Responsive)
@@ -765,14 +685,7 @@
   // BOOTSTRAP: Mount React Components into DOM with safe lifecycle detection
   // =========================================================================
   function mountReactComponents() {
-    // 1. Mount System Telemetry Widget (Hero)
-    const telemetryContainer = document.getElementById('react-telemetry-root');
-    if (telemetryContainer && !telemetryContainer.hasAttribute('data-react-mounted')) {
-      telemetryContainer.setAttribute('data-react-mounted', 'true');
-      const initialTelemetry = window.INITIAL_TELEMETRY || null;
-      const root = window.ReactDOM.createRoot(telemetryContainer);
-      root.render(h(SystemTelemetry, { initialTelemetry }));
-    }
+    // 1. Telemetry bar hidden from public view
 
     // 2. Mount Interactive Skills Matrix
     const skillsContainer = document.getElementById('react-skills-root');

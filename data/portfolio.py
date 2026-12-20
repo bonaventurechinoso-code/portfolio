@@ -1,18 +1,18 @@
 """
 Portfolio Data Source
-Bonaventure Chinonso Mabia - Software Engineer | Full-Stack & Backend Developer
+Bonaventure Chinonso Mabia - Full-Stack Software Engineer
 """
 
 PROFILE = {
     "name": "Bonaventure Chinonso Mabia",
     "name_caps": "BONAVENTURE CHINONSO MABIA",
-    "title": "Software Engineer | Full-Stack & Backend Developer",
+    "title": "Full-Stack Software Engineer",
     "avatar": "images/bonaventure-passport.jpg",
     "location": "Open to Remote Worldwide | GMT+1",
     "phone": "+234 810 703 8909",
     "email": "bonaventure.chinoso@gmail.com",
     "linkedin": "http://linkedin.com/in/bonaventure-mabia-b82183177",
-    "website": "http://bonaveeict.com.ng",
+    "website": "https://bonaveeict.com.ng",
     "github": "http://github.com/bonaventurechinoso-code",
     "github_username": "bonaventurechinoso-code",
     "availability_status": "AVAILABLE FOR HIGH-IMPACT SOFTWARE ENGINEERING ROLES",
@@ -29,8 +29,7 @@ PROFILE = {
     ),
     "timezone": "WAT / UTC+1 · Flexible Remote Overlap",
     "availability_description": (
-        "Available for full-time engineering roles, high-impact remote distributed teams, "
-        "and software engineering engagements with full timezone overlap adaptability."
+        "Available for full-time and remote software engineering roles. Based in Awka, Nigeria (GMT+1)."
     ),
     "architecture_highlights": [
         {
@@ -146,11 +145,11 @@ SKILLS = [
 WORK_EXPERIENCE = [
     {
         "id": "bonaveeict",
-        "role": "Founder & Software Engineer",
+        "role": "Founder & Full-Stack Software Engineer",
         "company": "BonaveeICT",
         "location": "Awka",
         "period": "2023 – Present",
-        "title": "Founder & Software Engineer — BonaveeICT | Awka | 2023 – Present",
+        "title": "Founder & Full-Stack Software Engineer — BonaveeICT | Awka | 2023 – Present",
         "description": "Founder and software engineer directing end-to-end product architecture and operations for multi-tenant educational platforms.",
         "highlights": [
             "Design and build School ERP, a multi-tenant platform now onboarded across 5 institutions for staff and student lifecycle management",
@@ -158,7 +157,7 @@ WORK_EXPERIENCE = [
             "Build core modules: admissions, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, staff records, and reports",
             "Automate results computation to reduce manual processing and grading errors for schools",
             "Build full-stack features across TypeScript and Next.js / React with Node.js, Prisma ORM, PostgreSQL, and Redis",
-            "Containerize services with Docker and deploy and maintain the live production system on Render at http://bonaveeict.com.ng",
+            "Containerize services with Docker and deploy and maintain the live production system on Render at https://bonaveeict.com.ng",
             "Own product requirements, system design, development, testing, and production support end-to-end"
         ]
     },
@@ -168,8 +167,8 @@ WORK_EXPERIENCE = [
         "company": "Anambra State Internal Revenue Service (AIRS)",
         "company_short": "AIRS",
         "location": "Awka",
-        "period": "2019 – 2026",
-        "title": "IT Assistant — Anambra State Internal Revenue Service (AIRS) | Awka | 2019 – 2026",
+        "period": "2019 - Present",
+        "title": "IT Assistant — Anambra State Internal Revenue Service (AIRS) | Awka | 2019 - Present",
         "description": "IT support, database administration assistance, and technical infrastructure operations for taxpayer and revenue workflows.",
         "highlights": [
             "Support internal systems, databases, and records used for revenue operations and taxpayer workflows",
@@ -186,7 +185,7 @@ PROJECTS = [
         "badge": "5 Institutions Onboarded",
         "title": "School ERP",
         "subtitle": "Founder & Lead Developer | 2023 – Present | 5 Institutions Onboarded",
-        "url": "http://bonaveeict.com.ng",
+        "url": "https://bonaveeict.com.ng",
         "description": (
             "Built a multi-tenant School ERP covering admission, enrollment, courses, attendance, grading, "
             "billing / payments via bank transfer, notifications, and staff records now onboarded across 5 institutions."
@@ -205,7 +204,7 @@ PROJECTS = [
             {"label": "Data & Backend", "value": "Node.js 20, Prisma ORM, PostgreSQL, Redis (ioredis)"},
             {"label": "Auth & Hosting", "value": "NextAuth.js, Render Managed Cloud (bonaveeict.com.ng)"}
         ],
-        "demo_url": "http://bonaveeict.com.ng",
+        "demo_url": "https://bonaveeict.com.ng",
         "demo_label": "LIVE SYSTEM"
     },
     {
@@ -241,9 +240,10 @@ EDUCATION = [
         "badge": "HIGHER NATIONAL DIPLOMA",
         "badge_style": "border-primary/40 text-primary bg-primary/10",
         "status": "Computer Science",
+        "year": "2022",
         "title": "Higher National Diploma (HND), Computer Science",
         "institution": "Federal Polytechnic Oko",
-        "line": "Higher National Diploma (HND), Computer Science — Federal Polytechnic Oko",
+        "line": "Higher National Diploma (HND), Computer Science — Federal Polytechnic Oko (2022)",
         "description": (
             "Advanced coursework in software engineering, database management systems, "
             "systems analysis, algorithms, and distributed computing."
@@ -255,9 +255,10 @@ EDUCATION = [
         "badge": "NATIONAL DIPLOMA",
         "badge_style": "border-secondary/40 text-secondary bg-secondary/10",
         "status": "Computer Science",
+        "year": "2018",
         "title": "National Diploma (ND), Computer Science",
         "institution": "Federal Polytechnic Oko",
-        "line": "National Diploma (ND), Computer Science — Federal Polytechnic Oko",
+        "line": "National Diploma (ND), Computer Science — Federal Polytechnic Oko (2018)",
         "description": (
             "Comprehensive foundation in computer programming, computational logic, "
             "data structures, and computer architecture."
@@ -269,9 +270,10 @@ EDUCATION = [
         "badge": "PROFESSIONAL DIPLOMA",
         "badge_style": "border-tertiary/40 text-tertiary bg-tertiary/10",
         "status": "Software Engineering",
+        "year": "2026",
         "title": "Diploma, Software Engineering",
         "institution": "SEDI, Nwafor Orizu College of Education, Nsugbe",
-        "line": "Diploma, Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe",
+        "line": "Diploma, Software Engineering — SEDI, Nwafor Orizu College of Education, Nsugbe (2026)",
         "description": (
             "Intensive hands-on professional immersion in full-stack software development, modern application architecture, "
             "and production coding standards."
@@ -319,9 +321,9 @@ SOCIAL_LINKS = [
     },
     {
         "id": "website",
-        "title": "Official Website",
+        "title": "School ERP (Live Product)",
         "value": "bonaveeict.com.ng",
-        "href": "http://bonaveeict.com.ng",
+        "href": "https://bonaveeict.com.ng",
         "icon": "language",
         "icon_bg": "bg-primary-container/10 text-primary-container",
         "action_icon": "open_in_new"

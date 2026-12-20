@@ -134,6 +134,18 @@
         linear-gradient(to right, rgba(62, 72, 79, 0.15) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(62, 72, 79, 0.15) 1px, transparent 1px);
     }
+
+    #submitBtn,
+    button[data-role="contact-submit"] {
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+    }
+
+    #submitBtn:hover,
+    button[data-role="contact-submit"]:hover {
+      background-color: #6366f1 !important;
+      color: #ffffff !important;
+    }
   </style>
 </head>
 
@@ -275,12 +287,10 @@
         <span>{{ profile.title }}</span>
       </div>
       <div>
-        Designed for High-Performance Systems &amp; Clean Architecture
+        Built with Python (Flask) and React.
       </div>
       <div class="text-outline flex flex-wrap items-center justify-center md:justify-end gap-3">
         <span>&copy; <span id="currentYear">2026</span> All rights reserved.</span>
-        <span>·</span>
-        <a href="{{ url_for('view_messages') }}" class="hover:text-primary transition-colors">Admin Log</a>
       </div>
     </div>
   </footer>

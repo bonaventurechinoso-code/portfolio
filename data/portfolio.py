@@ -8,23 +8,24 @@ PROFILE = {
     "name_caps": "BONAVENTURE CHINONSO MABIA",
     "title": "Full-Stack Software Engineer",
     "avatar": "images/bonaventure-passport.jpg",
-    "location": "Open to Remote Worldwide | GMT+1",
+    "location": "Awka, Nigeria (GMT+1) | Open to Remote Worldwide",
     "phone": "+234 810 703 8909",
     "email": "bonaventure.chinoso@gmail.com",
-    "linkedin": "http://linkedin.com/in/bonaventure-mabia-b82183177",
+    "portfolio_url": "https://portfolio.bonaveeict.com.ng",
+    "linkedin": "https://linkedin.com/in/bonaventure-mabia-b82183177",
     "website": "https://bonaveeict.com.ng",
-    "github": "http://github.com/bonaventurechinoso-code",
+    "github": "https://github.com/bonaventurechinoso-code",
     "github_username": "bonaventurechinoso-code",
     "availability_status": "AVAILABLE FOR HIGH-IMPACT SOFTWARE ENGINEERING ROLES",
     "availability_badge": "READY FOR HIRE",
     "hero_bio": (
         "Software Engineer with experience building and operating full-stack, multi-tenant web applications from design to deployment. "
-        "Strong in backend development, relational and caching databases, and containerized workflows. "
+        "Strong in backend development, relational and caching databases, and cloud deployments. "
         "Builder of School ERP, a production multi-tenant platform now onboarded across 5 institutions, deployed on Render."
     ),
     "summary": (
         "Software Engineer with experience building and operating full-stack, multi-tenant web applications from design to deployment. "
-        "Strong in backend development, relational and caching databases, and containerized workflows. "
+        "Strong in backend development, relational and caching databases, and cloud deployments. "
         "Builder of School ERP, a production multi-tenant platform now onboarded across 5 institutions, deployed on Render."
     ),
     "timezone": "WAT / UTC+1 · Flexible Remote Overlap",
@@ -63,11 +64,11 @@ SKILLS_CATEGORIZED = [
     },
     {
         "category": "Frontend & Web",
-        "skills": ["React", "Next.js", "PWA", "Responsive Web Design"]
+        "skills": ["React", "Next.js", "Tailwind CSS", "PWA", "Responsive Web Design"]
     },
     {
         "category": "Backend & Frameworks",
-        "skills": ["Node.js", "Express.js", "Django", "Flask"]
+        "skills": ["Node.js", "Express.js", "Prisma ORM", "NextAuth", "Django", "Flask"]
     },
     {
         "category": "Databases & Caching",
@@ -81,8 +82,8 @@ SKILLS_CATEGORIZED = [
 
 CORE_SKILLS = [
     "TypeScript", "JavaScript", "Python", "Java", "HTML", "CSS", "SQL",
-    "React", "Next.js", "PWA", "Responsive Web Design",
-    "Node.js", "Express.js", "Django", "Flask",
+    "React", "Next.js", "Tailwind CSS", "PWA", "Responsive Web Design",
+    "Node.js", "Express.js", "Prisma ORM", "NextAuth", "Django", "Flask",
     "PostgreSQL", "Redis",
     "Docker", "Git", "GitHub", "Linux", "Render", "Vercel", "Nginx", "CI/CD"
 ]
@@ -99,6 +100,7 @@ SKILLS = [
             "Next.js",
             "TypeScript",
             "JavaScript",
+            "Tailwind CSS",
             "PWA",
             "Responsive Web Design",
             "HTML",
@@ -117,6 +119,8 @@ SKILLS = [
             "Flask",
             "Node.js",
             "Express.js",
+            "Prisma ORM",
+            "NextAuth",
             "Java",
             "PostgreSQL",
             "SQL",
@@ -157,7 +161,7 @@ WORK_EXPERIENCE = [
             "Build core modules: admissions, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, staff records, and reports",
             "Automate results computation to reduce manual processing and grading errors for schools",
             "Build full-stack features across TypeScript and Next.js / React with Node.js, Prisma ORM, PostgreSQL, and Redis",
-            "Containerize services with Docker and deploy and maintain the live production system on Render at https://bonaveeict.com.ng",
+            "Deploy and maintain the live production system on Render at https://bonaveeict.com.ng",
             "Own product requirements, system design, development, testing, and production support end-to-end"
         ]
     },
@@ -212,25 +216,26 @@ PROJECTS = [
         "badge": "Personal Project",
         "title": "Portfolio",
         "subtitle": "Personal Project",
-        "url": "http://github.com/bonaventurechinoso-code/portfolio",
+        "url": "https://portfolio.bonaveeict.com.ng",
         "description": (
-            "Built a personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies."
+            "Built a Docker-ready personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies."
         ),
         "highlights": [
             "Built a personal portfolio website showcasing engineering projects, interactive architecture, and technical competencies",
             "Designed a responsive, PWA-ready frontend with clear project documentation and links to live systems and source code",
-            "Stack: Python, Flask, React 18, AJAX, Redis, Tailwind CSS, Jinja2, Vercel"
+            "Containerized the application with Docker for reproducible local development; deployed production hosting on Vercel.",
+            "Stack: Python, Flask, React 18, AJAX, Redis, Tailwind CSS, Jinja2, Docker, Vercel"
         ],
         "image": "images/project-erp.jpg",
-        "stack": "Python, Flask, React 18, AJAX, Redis, Tailwind CSS, Jinja2, Vercel",
+        "stack": "Python, Flask, React 18, AJAX, Redis, Tailwind CSS, Jinja2, Docker, Vercel",
         "specs": [
             {"label": "Core Engine", "value": "Python 3, Flask (WSGI), Jinja2 Templates"},
             {"label": "Dynamic Client UI", "value": "React 18, AJAX (Asynchronous Fetch), Tailwind CSS"},
-            {"label": "Caching & Deploy", "value": "Redis (In-Memory Telemetry & Rate-Limiting), Vercel"}
+            {"label": "Caching & Deploy", "value": "Redis (In-Memory Telemetry & Rate-Limiting), Docker, Vercel"}
         ],
-        "demo_url": "/",
+        "demo_url": "https://portfolio.bonaveeict.com.ng",
         "demo_label": "LIVE DEMO",
-        "source_url": "http://github.com/bonaventurechinoso-code/portfolio"
+        "source_url": "https://github.com/bonaventurechinoso-code/portfolio"
     }
 ]
 
@@ -305,7 +310,7 @@ SOCIAL_LINKS = [
         "id": "linkedin",
         "title": "LinkedIn Profile",
         "value": "bonaventure-mabia-b82183177",
-        "href": "http://linkedin.com/in/bonaventure-mabia-b82183177",
+        "href": "https://linkedin.com/in/bonaventure-mabia-b82183177",
         "icon": "badge",
         "icon_bg": "bg-primary-container/10 text-primary-container",
         "action_icon": "open_in_new"
@@ -314,7 +319,7 @@ SOCIAL_LINKS = [
         "id": "github",
         "title": "GitHub Profile",
         "value": "@bonaventurechinoso-code",
-        "href": "http://github.com/bonaventurechinoso-code",
+        "href": "https://github.com/bonaventurechinoso-code",
         "icon": "terminal",
         "icon_bg": "bg-surface-container-highest text-white",
         "action_icon": "open_in_new"

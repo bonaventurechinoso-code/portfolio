@@ -103,7 +103,10 @@
           <span class="material-symbols-outlined text-primary text-sm shrink-0">mail</span>
           <a href="mailto:{{ profile.email }}" class="hover:text-primary transition-colors">{{ profile.email }}</a>
         </div>
-        <div class="flex items-center gap-2 pt-1 border-t border-outline-variant/40">
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-outline-variant/40">
+          <a href="{{ profile.portfolio_url }}" target="_blank" rel="noopener noreferrer"
+            class="hover:text-primary transition-colors">Portfolio</a>
+          <span>&bull;</span>
           <a href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer"
             class="hover:text-primary transition-colors">LinkedIn</a>
           <span>&bull;</span>
@@ -111,7 +114,7 @@
             class="hover:text-primary transition-colors">GitHub</a>
           <span>&bull;</span>
           <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer"
-            class="hover:text-primary transition-colors">Website</a>
+            class="hover:text-primary transition-colors">School ERP</a>
         </div>
       </div>
     </header>
@@ -264,7 +267,7 @@
                 <span class="text-[10px] font-code-block uppercase px-2 py-0.5 rounded border {{ edu.badge_style }}">
                   {{ edu.badge }}
                 </span>
-                <span class="text-[11px] font-code-block text-on-surface-variant">{{ edu.status }}</span>
+                <span class="text-[11px] font-code-block text-on-surface-variant">{{ edu.status }}{% if edu.year %} · {{ edu.year }}{% endif %}</span>
               </div>
               <h3 class="text-xs sm:text-sm font-bold text-white mb-1 leading-snug">{{ edu.title }}</h3>
               <p class="text-xs text-primary font-code-block mb-2">{{ edu.institution }}</p>

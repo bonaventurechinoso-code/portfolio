@@ -271,13 +271,13 @@
 
     <div class="entry">
       <div class="entry-header">AssoMate &mdash; <a href="https://assomate.bonaveeict.com.ng" target="_blank" rel="noopener noreferrer">https://assomate.bonaveeict.com.ng</a></div>
-      <div class="entry-meta">Founder &amp; Lead Developer | 2026 &ndash; Present | Live SaaS Platform</div>
+      <div class="entry-meta">Founder &amp; Lead Developer | 2026 - Present | Live SaaS Platform</div>
       <ul class="bullet-list">
-        <li>Built a multi-tenant association management SaaS (92 API endpoints) covering members, dues/finance, meetings, announcements, and real-time DM/group chat via Socket.io</li>
-        <li>Implemented PostgreSQL schema-per-tenant isolation, provisioning 22 tables per association with seeded executive role templates</li>
-        <li>Built electronic elections with dual-layer double-vote prevention: Redis atomic locks plus database unique constraints, with live result polling</li>
-        <li>Implemented invite-link and bulk Excel/CSV member onboarding, Jitsi video meetings with auto-attendance, and JWT auth with Super Admin OTP 2FA</li>
-        <li><strong>Stack:</strong> TypeScript, Next.js 14, React 18, Node.js, PostgreSQL, Redis, Tailwind CSS; deployed on Render</li>
+        <li>95 API routes across a 32-table PostgreSQL schema (25 per-tenant tables + 7 shared tables) isolating tenant data per association</li>
+        <li>Electronic elections with dual-layer double-vote prevention: Redis atomic locks plus database unique constraints, with live result polling</li>
+        <li>Invite-link and bulk Excel/CSV member onboarding, manual dues payment with receipt upload and treasurer approval, and association-type executive templates</li>
+        <li>Video meetings powered by Jitsi with automatic attendance tracking on join and leave, plus real-time DM/group chat via Socket.io</li>
+        <li><strong>Stack:</strong> Next.js 14, TypeScript, React 18, Tailwind CSS, PostgreSQL, Redis, Socket.io, Jitsi, Resend, UploadThing, Render</li>
       </ul>
     </div>
 

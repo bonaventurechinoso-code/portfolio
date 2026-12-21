@@ -215,24 +215,26 @@ PROJECTS = [
         "id": "assomate",
         "badge": "Live SaaS Platform",
         "title": "AssoMate",
-        "subtitle": "Founder & Lead Developer | 2026 – Present | Live SaaS Platform",
+        "subtitle": "Founder & Lead Developer | 2026 - Present | Live SaaS Platform",
         "url": "https://assomate.bonaveeict.com.ng",
         "description": (
-            "Built a multi-tenant SaaS platform for associations covering member management, dues and finance tracking, "
-            "meetings with auto-attendance, real-time chat, and secure electronic elections, with each association isolated in its own PostgreSQL schema."
+            "Multi-tenant association management platform for town unions, churches, alumni bodies, cooperatives, and professional bodies worldwide. "
+            "Handles member onboarding, dues and finance tracking, meetings, real-time chat, and secure electronic elections, "
+            "with executive role templates tailored to each association type."
         ),
         "highlights": [
-            "PostgreSQL schema-per-tenant isolation, provisioning 22 tables per association with seeded executive role templates",
+            "95 API routes across a 32-table PostgreSQL schema (25 per-tenant tables + 7 shared tables) isolating tenant data per association",
             "Electronic elections with dual-layer double-vote prevention: Redis atomic locks plus database unique constraints, with live result polling",
-            "Invite-link and bulk Excel/CSV member onboarding, plus Jitsi video meetings with auto-attendance",
-            "Real-time DM/group chat via Socket.io across 92 API endpoints"
+            "Invite-link and bulk Excel/CSV member onboarding, manual dues payment with receipt upload and treasurer approval, and association-type executive templates",
+            "Video meetings powered by Jitsi with automatic attendance tracking on join and leave, plus real-time DM/group chat via Socket.io",
+            "Stack: Next.js 14, TypeScript, React 18, Tailwind CSS, PostgreSQL, Redis, Socket.io, Jitsi, Resend, UploadThing, Render"
         ],
-        "image": "images/project-fintech.jpg",
-        "stack": "TypeScript, Next.js 14, React 18, Node.js, PostgreSQL, Redis, Socket.io, Tailwind CSS",
+        "image": "images/project-assomate.jpg",
+        "stack": "Next.js 14, TypeScript, React 18, Tailwind CSS, PostgreSQL, Redis, Socket.io, Jitsi, Resend, UploadThing, Render",
         "specs": [
-            {"label": "App Architecture", "value": "TypeScript, Next.js 14 (App Router), React 18, Tailwind CSS, Socket.io"},
-            {"label": "Data & Backend", "value": "Node.js, PostgreSQL (schema-per-tenant, raw SQL), Redis (Upstash/ioredis)"},
-            {"label": "Auth & Hosting", "value": "JWT, bcrypt, Super Admin OTP 2FA, Render (assomate.bonaveeict.com.ng)"}
+            {"label": "App Architecture", "value": "Next.js, TypeScript, Tailwind CSS, Socket.io, Jitsi"},
+            {"label": "Data & Backend", "value": "PostgreSQL (32 tables: 25 per-tenant + 7 shared), Redis"},
+            {"label": "Auth & Hosting", "value": "JWT, bcrypt, OTP 2FA, Render (assomate.bonaveeict.com.ng)"}
         ],
         "demo_url": "https://assomate.bonaveeict.com.ng",
         "demo_label": "LIVE SYSTEM",

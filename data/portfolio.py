@@ -212,6 +212,33 @@ PROJECTS = [
         "demo_label": "LIVE SYSTEM"
     },
     {
+        "id": "assomate",
+        "badge": "Live SaaS Platform",
+        "title": "AssoMate",
+        "subtitle": "Founder & Lead Developer | 2026 – Present | Live SaaS Platform",
+        "url": "https://assomate.bonaveeict.com.ng",
+        "description": (
+            "Built a multi-tenant SaaS platform for associations covering member management, dues and finance tracking, "
+            "meetings with auto-attendance, real-time chat, and secure electronic elections, with each association isolated in its own PostgreSQL schema."
+        ),
+        "highlights": [
+            "PostgreSQL schema-per-tenant isolation, provisioning 22 tables per association with seeded executive role templates",
+            "Electronic elections with dual-layer double-vote prevention: Redis atomic locks plus database unique constraints, with live result polling",
+            "Invite-link and bulk Excel/CSV member onboarding, plus Jitsi video meetings with auto-attendance",
+            "Real-time DM/group chat via Socket.io across 92 API endpoints"
+        ],
+        "image": "images/project-fintech.jpg",
+        "stack": "TypeScript, Next.js 14, React 18, Node.js, PostgreSQL, Redis, Socket.io, Tailwind CSS",
+        "specs": [
+            {"label": "App Architecture", "value": "TypeScript, Next.js 14 (App Router), React 18, Tailwind CSS, Socket.io"},
+            {"label": "Data & Backend", "value": "Node.js, PostgreSQL (schema-per-tenant, raw SQL), Redis (Upstash/ioredis)"},
+            {"label": "Auth & Hosting", "value": "JWT, bcrypt, Super Admin OTP 2FA, Render (assomate.bonaveeict.com.ng)"}
+        ],
+        "demo_url": "https://assomate.bonaveeict.com.ng",
+        "demo_label": "LIVE SYSTEM",
+        "source_url": None
+    },
+    {
         "id": "bcm-portfolio",
         "badge": "Personal Project",
         "title": "Portfolio",

@@ -6,7 +6,7 @@ A modern, high-performance Full-Stack Software & DevOps Engineering portfolio bu
 
 ## 🌐 Live Demo & Production Links
 
-* **Live Production Server (School ERP):** [https://bonaveeict.com.ng](https://bonaveeict.com.ng)
+* **Live Production Server (School ERP):** [https://schoolerp.bonaveeict.com.ng](https://schoolerp.bonaveeict.com.ng)
 * **GitHub Profile:** [https://github.com/bonaventurechinoso-code](https://github.com/bonaventurechinoso-code)
 * **Local Development Engine:** [http://127.0.0.1:5000](http://127.0.0.1:5000)
 

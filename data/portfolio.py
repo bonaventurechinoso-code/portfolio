@@ -161,7 +161,7 @@ WORK_EXPERIENCE = [
             "Build core modules: admissions, enrollment, courses, attendance, grading, billing / payments via bank transfer, notifications, staff records, and reports",
             "Automate results computation to reduce manual processing and grading errors for schools",
             "Build full-stack features across TypeScript and Next.js / React with Node.js, Prisma ORM, PostgreSQL, and Redis",
-            "Deploy and maintain the live production system on Render at https://bonaveeict.com.ng",
+            "Deploy and maintain the live production system on Render at https://schoolerp.bonaveeict.com.ng",
             "Own product requirements, system design, development, testing, and production support end-to-end"
         ]
     },
@@ -189,7 +189,7 @@ PROJECTS = [
         "badge": "5 Institutions Onboarded",
         "title": "School ERP",
         "subtitle": "Founder & Lead Developer | 2023 – Present | 5 Institutions Onboarded",
-        "url": "https://bonaveeict.com.ng",
+        "url": "https://schoolerp.bonaveeict.com.ng",
         "description": (
             "Built a multi-tenant School ERP covering admission, enrollment, courses, attendance, grading, "
             "billing / payments via bank transfer, notifications, and staff records now onboarded across 5 institutions."
@@ -206,9 +206,9 @@ PROJECTS = [
         "specs": [
             {"label": "App Architecture", "value": "TypeScript, Next.js 15 (App Router), React 19, Tailwind CSS"},
             {"label": "Data & Backend", "value": "Node.js 20, Prisma ORM, PostgreSQL, Redis (ioredis)"},
-            {"label": "Auth & Hosting", "value": "NextAuth.js, Render Managed Cloud (bonaveeict.com.ng)"}
+            {"label": "Auth & Hosting", "value": "NextAuth.js, Render Managed Cloud (schoolerp.bonaveeict.com.ng)"}
         ],
-        "demo_url": "https://bonaveeict.com.ng",
+        "demo_url": "https://schoolerp.bonaveeict.com.ng",
         "demo_label": "LIVE SYSTEM"
     },
     {
@@ -327,8 +327,8 @@ SOCIAL_LINKS = [
     {
         "id": "website",
         "title": "School ERP (Live Product)",
-        "value": "bonaveeict.com.ng",
-        "href": "https://bonaveeict.com.ng",
+        "value": "schoolerp.bonaveeict.com.ng",
+        "href": "https://schoolerp.bonaveeict.com.ng",
         "icon": "language",
         "icon_bg": "bg-primary-container/10 text-primary-container",
         "action_icon": "open_in_new"
